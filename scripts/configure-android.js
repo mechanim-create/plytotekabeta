@@ -30,6 +30,10 @@ function ensureManifestEntries() {
     {
       match: 'android.hardware.camera.autofocus',
       line: '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />'
+    },
+    {
+      match: 'android.permission.VIBRATE',
+      line: '    <uses-permission android:name="android.permission.VIBRATE" />'
     }
   ];
 
