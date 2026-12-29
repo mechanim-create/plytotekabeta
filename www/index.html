@@ -3,21 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" id="meta-theme-color" content="#241a14" />
+  <meta name="theme-color" id="meta-theme-color" content="#17110c" />
   <script>
     try {
-      let t = localStorage.getItem('plytoteka_theme_v1') || 'analog';
-      if (t === 'light') t = 'studio';
+      let t = localStorage.getItem('plytoteka_theme_v1') || 'sklep';
+      if (t === 'analog') t = 'sklep';
+      else if (t === 'dark') t = 'salon';
+      else if (t === 'studio' || t === 'light') t = 'archiwum';
+      if (t !== 'sklep' && t !== 'salon' && t !== 'archiwum') t = 'sklep';
+      document.documentElement.setAttribute('data-theme', t);
       const meta = document.getElementById('meta-theme-color');
-      if (t === 'studio') {
-        document.documentElement.setAttribute('data-theme', 'studio');
-        if (meta) meta.setAttribute('content', '#d8d3c9');
-      } else if (t === 'dark') {
-        document.documentElement.removeAttribute('data-theme');
-        if (meta) meta.setAttribute('content', '#0c0c0e');
-      } else {
-        document.documentElement.setAttribute('data-theme', 'analog');
-        if (meta) meta.setAttribute('content', '#241a14');
+      if (meta) {
+        meta.setAttribute('content', t === 'archiwum' ? '#f3ede2' : (t === 'salon' ? '#0e161f' : '#17110c'));
       }
     } catch (e) {}
   </script>
@@ -25,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>Płytoteka 0.9.3</title>
+  <title>PŁYTOTEKA 0.9.5</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -116,149 +113,236 @@
       --toast-border: #2a2a32;
       --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
     }
-    html[data-theme="analog"] {
-      color-scheme: dark;
-      --bg: #241a14;
-      --surface: #2f221a;
-      --surface-2: #3b2b21;
-      --surface-3: #493529;
-      --recessed: #1b130e;
-      --border: #523c2d;
-      --card-hover-border: #c9a25e;
-      --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
-      --text: #f5ecde;
-      --muted: #cbb9a2;
-      --subtle: #9f8b73;
-      --accent: #e05a2b;
-      --accent-hover: #f06a3b;
-      --brass: #c9a25e;
-      --topbar-bg: rgba(36, 26, 20, 0.94);
-      --brand-mark-bg: #3b2b21;
-      --brand-mark-border: #6b4e3a;
-      --brand-mark-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-      --hero-btn-shadow: 0 6px 18px rgba(224, 90, 43, 0.38);
-      --fab-shadow: 0 10px 26px rgba(224, 90, 43, 0.45), 0 4px 12px rgba(0, 0, 0, 0.55);
-      --placeholder-bg: radial-gradient(circle at 30% 25%, #3d2c21, #221812);
-      --alpha-border: rgba(245, 236, 222, 0.10);
-      --spinner-track: rgba(245, 236, 222, 0.24);
-      --modal-backdrop: rgba(16, 11, 8, 0.78);
-      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      --demo-bg: rgba(201, 162, 94, 0.14);
-      --demo-border: rgba(201, 162, 94, 0.38);
-      --demo-text: #f2d7a4;
-      --toast-bg: #38281e;
-      --toast-text: #f5ecde;
-      --toast-border: #6b4e3a;
-      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      --radius: 11px;
-      --radius-sm: 7px;
-    }
-    html[data-theme="analog"] body {
-      background-color: var(--bg);
-      background-image: linear-gradient(180deg, rgba(201, 162, 94, 0.04) 0%, rgba(0, 0, 0, 0.18) 100%);
-    }
-    html[data-theme="analog"] .card {
-      border-bottom: 2px solid #5e4432;
-    }
-    html[data-theme="analog"] .view-pill.active,
-    html[data-theme="analog"] .tab.active,
-    html[data-theme="analog"] .seg-btn.active {
-      background: linear-gradient(180deg, #d7b26e 0%, #b48c47 100%);
-      color: #1c130d;
-      font-weight: 700;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-    }
-    html[data-theme="analog"] .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fffaf5;
-    }
-    html[data-theme="analog"] .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-    html[data-theme="analog"] .bottom-nav {
-      border-top: 1px solid #523c2d;
-      background: rgba(31, 22, 17, 0.96);
-    }
-    html[data-theme="analog"] .nav-btn.active {
-      color: #f06a3b;
+    /* ---------- Fixed Subtle Record-Shelf Wallpaper Layer ---------- */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-repeat: repeat;
+      background-size: 360px 260px;
+      background-position: center top;
     }
 
-    html[data-theme="studio"] {
+    /* ---------- Theme 1: SKLEP (Dark Record Store + Amber) ---------- */
+    html[data-theme="sklep"] {
+      color-scheme: dark;
+      --bg: #17110c;
+      --surface: rgba(36, 26, 19, 0.84);
+      --surface-2: rgba(50, 36, 26, 0.88);
+      --surface-3: rgba(66, 48, 35, 0.92);
+      --recessed: rgba(20, 14, 10, 0.78);
+      --border: rgba(158, 114, 72, 0.30);
+      --card-hover-border: #e5903c;
+      --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+      --text: #f5ece0;
+      --muted: #cab7a1;
+      --subtle: #9e8a74;
+      --accent: #e5903c;
+      --accent-hover: #f2a14f;
+      --topbar-bg: rgba(23, 17, 12, 0.88);
+      --brand-mark-bg: rgba(46, 33, 23, 0.92);
+      --brand-mark-border: rgba(229, 144, 60, 0.36);
+      --brand-mark-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+      --hero-btn-shadow: 0 6px 18px rgba(229, 144, 60, 0.34);
+      --fab-shadow: 0 10px 26px rgba(229, 144, 60, 0.42), 0 4px 12px rgba(0, 0, 0, 0.55);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #3a291e, #1d140e);
+      --alpha-border: rgba(245, 236, 224, 0.12);
+      --spinner-track: rgba(245, 236, 224, 0.24);
+      --modal-backdrop: rgba(12, 8, 5, 0.78);
+      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --demo-bg: rgba(229, 144, 60, 0.14);
+      --demo-border: rgba(229, 144, 60, 0.38);
+      --demo-text: #f7cfa0;
+      --toast-bg: #2d2016;
+      --toast-text: #f5ece0;
+      --toast-border: rgba(229, 144, 60, 0.36);
+      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    html[data-theme="sklep"] body::before {
+      background-image:
+        radial-gradient(ellipse at 50% 15%, rgba(229, 144, 60, 0.10), rgba(16, 11, 7, 0.72) 75%),
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27260%27%20viewBox%3D%270%200%20360%20260%27%3E%20%3Cg%20opacity%3D%270.65%27%3E%20%20%3C%21--%20Top%20shelf%20bay%20--%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27118%27%20width%3D%27360%27%20height%3D%2712%27%20fill%3D%27%233b2618%27/%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27118%27%20width%3D%27360%27%20height%3D%272%27%20fill%3D%27%238c5b34%27%20opacity%3D%270.55%27/%3E%20%20%3Crect%20x%3D%27176%27%20y%3D%270%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%233b2618%27/%3E%20%20%3C%21--%20Vertical%20vinyl%20spines%20%28left%20bay%29%20--%3E%20%20%3Crect%20x%3D%2710%27%20y%3D%2716%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2721%27%20y%3D%2714%27%20width%3D%278%27%20height%3D%27104%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2730%27%20y%3D%2718%27%20width%3D%2712%27%20height%3D%27100%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2743%27%20y%3D%2715%27%20width%3D%277%27%20height%3D%27103%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2751%27%20y%3D%2717%27%20width%3D%2711%27%20height%3D%27101%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2763%27%20y%3D%2714%27%20width%3D%279%27%20height%3D%27104%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2773%27%20y%3D%2719%27%20width%3D%2713%27%20height%3D%2799%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2787%27%20y%3D%2715%27%20width%3D%278%27%20height%3D%27103%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2796%27%20y%3D%2716%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27107%27%20y%3D%2718%27%20width%3D%279%27%20height%3D%27100%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Leaning%20record%20in%20left%20bay%20--%3E%20%20%3Cg%20transform%3D%27rotate%28-12%20135%20118%29%27%3E%20%20%20%3Crect%20x%3D%27124%27%20y%3D%2720%27%20width%3D%2710%27%20height%3D%2798%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%20%3Crect%20x%3D%27135%27%20y%3D%2722%27%20width%3D%2711%27%20height%3D%2796%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C/g%3E%20%20%3C%21--%20Right%20bay%20%28vinyls%20%2B%20CD%20stack%29%20--%3E%20%20%3Crect%20x%3D%27192%27%20y%3D%2716%27%20width%3D%2711%27%20height%3D%27102%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27204%27%20y%3D%2714%27%20width%3D%279%27%20height%3D%27104%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27214%27%20y%3D%2717%27%20width%3D%2712%27%20height%3D%27101%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27227%27%20y%3D%2715%27%20width%3D%278%27%20height%3D%27103%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27236%27%20y%3D%2718%27%20width%3D%2710%27%20height%3D%27100%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27247%27%20y%3D%2714%27%20width%3D%2711%27%20height%3D%27104%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27259%27%20y%3D%2716%27%20width%3D%279%27%20height%3D%27102%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Stacked%20CDs%20--%3E%20%20%3Crect%20x%3D%27282%27%20y%3D%27105%27%20width%3D%2762%27%20height%3D%2712%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27285%27%20y%3D%2792%27%20width%3D%2758%27%20height%3D%2712%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27280%27%20y%3D%2779%27%20width%3D%2764%27%20height%3D%2712%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Bottom%20shelf%20bay%20--%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27248%27%20width%3D%27360%27%20height%3D%2712%27%20fill%3D%27%233b2618%27/%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27248%27%20width%3D%27360%27%20height%3D%272%27%20fill%3D%27%238c5b34%27%20opacity%3D%270.55%27/%3E%20%20%3Crect%20x%3D%27116%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%233b2618%27/%3E%20%20%3Crect%20x%3D%27296%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%233b2618%27/%3E%20%20%3C%21--%20Front-facing%20sleeve%20%2B%20vinyl%20hint%20--%3E%20%20%3Crect%20x%3D%2718%27%20y%3D%27154%27%20width%3D%2778%27%20height%3D%2794%27%20rx%3D%272%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.8%27/%3E%20%20%3Ccircle%20cx%3D%2757%27%20cy%3D%27201%27%20r%3D%2722%27%20fill%3D%27none%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%271%27%20opacity%3D%270.5%27/%3E%20%20%3Ccircle%20cx%3D%2757%27%20cy%3D%27201%27%20r%3D%277%27%20fill%3D%27%238c5b34%27%20opacity%3D%270.4%27/%3E%20%20%3C%21--%20Middle%20bay%20spines%20--%3E%20%20%3Crect%20x%3D%27132%27%20y%3D%27146%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27143%27%20y%3D%27144%27%20width%3D%2712%27%20height%3D%27104%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27156%27%20y%3D%27148%27%20width%3D%278%27%20height%3D%27100%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27165%27%20y%3D%27145%27%20width%3D%2711%27%20height%3D%27103%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27177%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27187%27%20y%3D%27144%27%20width%3D%2713%27%20height%3D%27104%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27201%27%20y%3D%27149%27%20width%3D%278%27%20height%3D%2799%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27210%27%20y%3D%27146%27%20width%3D%2711%27%20height%3D%27102%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27222%27%20y%3D%27144%27%20width%3D%2710%27%20height%3D%27104%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27233%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Cg%20transform%3D%27rotate%2810%20264%20248%29%27%3E%20%20%20%3Crect%20x%3D%27254%27%20y%3D%27150%27%20width%3D%2711%27%20height%3D%2798%27%20fill%3D%27%234a3220%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%20%3Crect%20x%3D%27266%27%20y%3D%27152%27%20width%3D%2710%27%20height%3D%2796%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C/g%3E%20%20%3C%21--%20Far%20right%20bay%20--%3E%20%20%3Crect%20x%3D%27312%27%20y%3D%27146%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%233e291a%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27323%27%20y%3D%27144%27%20width%3D%2711%27%20height%3D%27104%27%20fill%3D%27%23332116%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27335%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23241810%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27345%27%20y%3D%27145%27%20width%3D%2710%27%20height%3D%27103%27%20fill%3D%27%232c1d13%27%20stroke%3D%27%236e4a2d%27%20stroke-width%3D%270.7%27/%3E%20%3C/g%3E%3C/svg%3E");
+    }
+    html[data-theme="sklep"] .card,
+    html[data-theme="sklep"] .settings-group,
+    html[data-theme="sklep"] .note-box {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    html[data-theme="sklep"] .view-pill.active,
+    html[data-theme="sklep"] .tab.active,
+    html[data-theme="sklep"] .seg-btn.active {
+      background: linear-gradient(180deg, #eba052 0%, #c97828 100%);
+      color: #1a110a;
+      font-weight: 700;
+    }
+    html[data-theme="sklep"] .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #1a110a;
+      font-weight: 700;
+    }
+    html[data-theme="sklep"] .bottom-nav {
+      border-top: 1px solid rgba(158, 114, 72, 0.28);
+      background: rgba(22, 16, 11, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html[data-theme="sklep"] .nav-btn.active {
+      color: #f0a04b;
+    }
+
+    /* ---------- Theme 2: SALON (Midnight Slate Hi-Fi + Gold) ---------- */
+    html[data-theme="salon"] {
+      color-scheme: dark;
+      --bg: #0e161f;
+      --surface: rgba(21, 33, 46, 0.84);
+      --surface-2: rgba(30, 46, 64, 0.88);
+      --surface-3: rgba(41, 61, 84, 0.92);
+      --recessed: rgba(11, 18, 26, 0.78);
+      --border: rgba(124, 156, 188, 0.24);
+      --card-hover-border: #d4af5a;
+      --card-shadow: 0 6px 18px rgba(0, 0, 0, 0.44);
+      --text: #edf2f7;
+      --muted: #a6b7c9;
+      --subtle: #7f94aa;
+      --accent: #d4af5a;
+      --accent-hover: #e4c16f;
+      --topbar-bg: rgba(14, 22, 31, 0.88);
+      --brand-mark-bg: rgba(25, 39, 54, 0.92);
+      --brand-mark-border: rgba(212, 175, 90, 0.36);
+      --brand-mark-shadow: 0 3px 12px rgba(0, 0, 0, 0.45);
+      --hero-btn-shadow: 0 6px 18px rgba(212, 175, 90, 0.28);
+      --fab-shadow: 0 10px 26px rgba(212, 175, 90, 0.34), 0 4px 12px rgba(0, 0, 0, 0.55);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #1f3145, #101924);
+      --alpha-border: rgba(237, 242, 247, 0.11);
+      --spinner-track: rgba(237, 242, 247, 0.22);
+      --modal-backdrop: rgba(7, 11, 16, 0.80);
+      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --demo-bg: rgba(212, 175, 90, 0.13);
+      --demo-border: rgba(212, 175, 90, 0.36);
+      --demo-text: #f1db9f;
+      --toast-bg: #182534;
+      --toast-text: #edf2f7;
+      --toast-border: rgba(212, 175, 90, 0.36);
+      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    html[data-theme="salon"] body::before {
+      background-image:
+        radial-gradient(ellipse at 50% 10%, rgba(72, 128, 168, 0.14), rgba(10, 16, 23, 0.74) 75%),
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27260%27%20viewBox%3D%270%200%20360%20260%27%3E%20%3Cg%20opacity%3D%270.62%27%3E%20%20%3C%21--%20Top%20shelf%20bay%20--%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27118%27%20width%3D%27360%27%20height%3D%2712%27%20fill%3D%27%231d2c3b%27/%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27118%27%20width%3D%27360%27%20height%3D%272%27%20fill%3D%27%234c6b88%27%20opacity%3D%270.55%27/%3E%20%20%3Crect%20x%3D%27176%27%20y%3D%270%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%231d2c3b%27/%3E%20%20%3C%21--%20Vertical%20vinyl%20spines%20%28left%20bay%29%20--%3E%20%20%3Crect%20x%3D%2710%27%20y%3D%2716%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2721%27%20y%3D%2714%27%20width%3D%278%27%20height%3D%27104%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2730%27%20y%3D%2718%27%20width%3D%2712%27%20height%3D%27100%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2743%27%20y%3D%2715%27%20width%3D%277%27%20height%3D%27103%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2751%27%20y%3D%2717%27%20width%3D%2711%27%20height%3D%27101%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2763%27%20y%3D%2714%27%20width%3D%279%27%20height%3D%27104%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2773%27%20y%3D%2719%27%20width%3D%2713%27%20height%3D%2799%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2787%27%20y%3D%2715%27%20width%3D%278%27%20height%3D%27103%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2796%27%20y%3D%2716%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27107%27%20y%3D%2718%27%20width%3D%279%27%20height%3D%27100%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Leaning%20record%20in%20left%20bay%20--%3E%20%20%3Cg%20transform%3D%27rotate%28-12%20135%20118%29%27%3E%20%20%20%3Crect%20x%3D%27124%27%20y%3D%2720%27%20width%3D%2710%27%20height%3D%2798%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%20%3Crect%20x%3D%27135%27%20y%3D%2722%27%20width%3D%2711%27%20height%3D%2796%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C/g%3E%20%20%3C%21--%20Right%20bay%20%28vinyls%20%2B%20CD%20stack%29%20--%3E%20%20%3Crect%20x%3D%27192%27%20y%3D%2716%27%20width%3D%2711%27%20height%3D%27102%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27204%27%20y%3D%2714%27%20width%3D%279%27%20height%3D%27104%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27214%27%20y%3D%2717%27%20width%3D%2712%27%20height%3D%27101%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27227%27%20y%3D%2715%27%20width%3D%278%27%20height%3D%27103%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27236%27%20y%3D%2718%27%20width%3D%2710%27%20height%3D%27100%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27247%27%20y%3D%2714%27%20width%3D%2711%27%20height%3D%27104%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27259%27%20y%3D%2716%27%20width%3D%279%27%20height%3D%27102%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Stacked%20CDs%20--%3E%20%20%3Crect%20x%3D%27282%27%20y%3D%27105%27%20width%3D%2762%27%20height%3D%2712%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27285%27%20y%3D%2792%27%20width%3D%2758%27%20height%3D%2712%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27280%27%20y%3D%2779%27%20width%3D%2764%27%20height%3D%2712%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Bottom%20shelf%20bay%20--%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27248%27%20width%3D%27360%27%20height%3D%2712%27%20fill%3D%27%231d2c3b%27/%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27248%27%20width%3D%27360%27%20height%3D%272%27%20fill%3D%27%234c6b88%27%20opacity%3D%270.55%27/%3E%20%20%3Crect%20x%3D%27116%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%231d2c3b%27/%3E%20%20%3Crect%20x%3D%27296%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%231d2c3b%27/%3E%20%20%3C%21--%20Front-facing%20sleeve%20%2B%20vinyl%20hint%20--%3E%20%20%3Crect%20x%3D%2718%27%20y%3D%27154%27%20width%3D%2778%27%20height%3D%2794%27%20rx%3D%272%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.8%27/%3E%20%20%3Ccircle%20cx%3D%2757%27%20cy%3D%27201%27%20r%3D%2722%27%20fill%3D%27none%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%271%27%20opacity%3D%270.5%27/%3E%20%20%3Ccircle%20cx%3D%2757%27%20cy%3D%27201%27%20r%3D%277%27%20fill%3D%27%234c6b88%27%20opacity%3D%270.4%27/%3E%20%20%3C%21--%20Middle%20bay%20spines%20--%3E%20%20%3Crect%20x%3D%27132%27%20y%3D%27146%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27143%27%20y%3D%27144%27%20width%3D%2712%27%20height%3D%27104%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27156%27%20y%3D%27148%27%20width%3D%278%27%20height%3D%27100%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27165%27%20y%3D%27145%27%20width%3D%2711%27%20height%3D%27103%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27177%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27187%27%20y%3D%27144%27%20width%3D%2713%27%20height%3D%27104%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27201%27%20y%3D%27149%27%20width%3D%278%27%20height%3D%2799%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27210%27%20y%3D%27146%27%20width%3D%2711%27%20height%3D%27102%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27222%27%20y%3D%27144%27%20width%3D%2710%27%20height%3D%27104%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27233%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Cg%20transform%3D%27rotate%2810%20264%20248%29%27%3E%20%20%20%3Crect%20x%3D%27254%27%20y%3D%27150%27%20width%3D%2711%27%20height%3D%2798%27%20fill%3D%27%2324384c%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%20%3Crect%20x%3D%27266%27%20y%3D%27152%27%20width%3D%2710%27%20height%3D%2796%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3C/g%3E%20%20%3C%21--%20Far%20right%20bay%20--%3E%20%20%3Crect%20x%3D%27312%27%20y%3D%27146%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%231e3042%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27323%27%20y%3D%27144%27%20width%3D%2711%27%20height%3D%27104%27%20fill%3D%27%23182736%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27335%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23121c27%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27345%27%20y%3D%27145%27%20width%3D%2710%27%20height%3D%27103%27%20fill%3D%27%2315212e%27%20stroke%3D%27%233a546d%27%20stroke-width%3D%270.7%27/%3E%20%3C/g%3E%3C/svg%3E");
+    }
+    html[data-theme="salon"] .card,
+    html[data-theme="salon"] .settings-group,
+    html[data-theme="salon"] .note-box {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    html[data-theme="salon"] .view-pill.active,
+    html[data-theme="salon"] .tab.active,
+    html[data-theme="salon"] .seg-btn.active {
+      background: linear-gradient(180deg, #e0bd6d 0%, #bd9642 100%);
+      color: #0e161f;
+      font-weight: 700;
+    }
+    html[data-theme="salon"] .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0e161f;
+      font-weight: 700;
+    }
+    html[data-theme="salon"] .bottom-nav {
+      border-top: 1px solid rgba(124, 156, 188, 0.22);
+      background: rgba(14, 22, 31, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    html[data-theme="salon"] .nav-btn.active {
+      color: #e2be6c;
+    }
+
+    /* ---------- Theme 3: ARCHIWUM (Warm Sepia Cream + Terracotta) ---------- */
+    html[data-theme="archiwum"] {
       color-scheme: light;
-      --bg: #d8d3c9;
-      --surface: #e6e1d8;
-      --surface-2: #cfc9be;
-      --surface-3: #c2bbb0;
-      --recessed: #cac4b8;
-      --border: #b3aca0;
-      --card-hover-border: #e8521c;
-      --card-shadow: 0 2px 0 rgba(24, 24, 24, 0.08);
-      --text: #181818;
-      --muted: #4b4740;
-      --subtle: #666057;
-      --accent: #e8521c;
-      --accent-hover: #f4632d;
-      --topbar-bg: rgba(216, 211, 201, 0.95);
-      --brand-mark-bg: #1e1d1b;
-      --brand-mark-border: #3a3732;
-      --brand-mark-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
-      --hero-btn-shadow: 0 4px 12px rgba(232, 82, 28, 0.30);
-      --fab-shadow: 0 8px 22px rgba(232, 82, 28, 0.38), 0 3px 10px rgba(0, 0, 0, 0.18);
-      --placeholder-bg: radial-gradient(circle at 30% 25%, #dbd5cb, #c7c0b4);
-      --alpha-border: rgba(24, 24, 24, 0.10);
-      --spinner-track: rgba(24, 24, 24, 0.16);
-      --modal-backdrop: rgba(20, 19, 17, 0.52);
-      --modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      --demo-bg: rgba(232, 82, 28, 0.10);
-      --demo-border: rgba(232, 82, 28, 0.32);
-      --demo-text: #8c2f0c;
-      --danger-text: #c2272b;
-      --danger-border: rgba(194, 39, 43, 0.38);
-      --danger-bg: rgba(194, 39, 43, 0.08);
-      --danger-hover: rgba(194, 39, 43, 0.14);
+      --bg: #f3ede2;
+      --surface: rgba(251, 248, 241, 0.88);
+      --surface-2: rgba(238, 230, 217, 0.90);
+      --surface-3: rgba(226, 216, 200, 0.94);
+      --recessed: rgba(232, 223, 208, 0.78);
+      --border: rgba(140, 121, 98, 0.28);
+      --card-hover-border: #c85a32;
+      --card-shadow: 0 3px 12px rgba(62, 46, 28, 0.08);
+      --text: #1e1a16;
+      --muted: #5c5145;
+      --subtle: #7d6f60;
+      --accent: #c85a32;
+      --accent-hover: #da683e;
+      --topbar-bg: rgba(243, 237, 226, 0.90);
+      --brand-mark-bg: rgba(251, 248, 241, 0.95);
+      --brand-mark-border: rgba(140, 121, 98, 0.34);
+      --brand-mark-shadow: 0 2px 8px rgba(62, 46, 28, 0.10);
+      --hero-btn-shadow: 0 5px 14px rgba(200, 90, 50, 0.28);
+      --fab-shadow: 0 8px 22px rgba(200, 90, 50, 0.36), 0 3px 10px rgba(62, 46, 28, 0.16);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #efe6d8, #dfd3c0);
+      --alpha-border: rgba(30, 26, 22, 0.10);
+      --spinner-track: rgba(30, 26, 22, 0.16);
+      --modal-backdrop: rgba(28, 22, 16, 0.48);
+      --modal-shadow: 0 20px 52px rgba(42, 31, 19, 0.22);
+      --demo-bg: rgba(200, 90, 50, 0.10);
+      --demo-border: rgba(200, 90, 50, 0.32);
+      --demo-text: #8c3515;
+      --danger-text: #b8292b;
+      --danger-border: rgba(184, 41, 43, 0.36);
+      --danger-bg: rgba(184, 41, 43, 0.07);
+      --danger-hover: rgba(184, 41, 43, 0.13);
       --log-ok: #15803d;
       --log-miss: #9a5b07;
-      --log-err: #c2272b;
-      --toast-bg: #1e1d1b;
-      --toast-text: #f3efe8;
-      --toast-border: #3a3732;
-      --toast-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
-      --radius: 8px;
-      --radius-sm: 5px;
+      --log-err: #b8292b;
+      --toast-bg: #26201a;
+      --toast-text: #f7f2e8;
+      --toast-border: #4a3f34;
+      --toast-shadow: 0 10px 26px rgba(30, 22, 14, 0.24);
+      --radius: 12px;
+      --radius-sm: 8px;
     }
-    html[data-theme="studio"] .brand-title {
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      font-weight: 800;
+    html[data-theme="archiwum"] body::before {
+      background-image:
+        linear-gradient(180deg, rgba(243, 237, 226, 0.62) 0%, rgba(243, 237, 226, 0.48) 100%),
+        url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27360%27%20height%3D%27260%27%20viewBox%3D%270%200%20360%20260%27%3E%20%3Cg%20opacity%3D%270.72%27%3E%20%20%3C%21--%20Top%20shelf%20bay%20--%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27118%27%20width%3D%27360%27%20height%3D%2712%27%20fill%3D%27%23cbbba4%27/%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27118%27%20width%3D%27360%27%20height%3D%272%27%20fill%3D%27%23e5dac8%27%20opacity%3D%270.55%27/%3E%20%20%3Crect%20x%3D%27176%27%20y%3D%270%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%23cbbba4%27/%3E%20%20%3C%21--%20Vertical%20vinyl%20spines%20%28left%20bay%29%20--%3E%20%20%3Crect%20x%3D%2710%27%20y%3D%2716%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2721%27%20y%3D%2714%27%20width%3D%278%27%20height%3D%27104%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2730%27%20y%3D%2718%27%20width%3D%2712%27%20height%3D%27100%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2743%27%20y%3D%2715%27%20width%3D%277%27%20height%3D%27103%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2751%27%20y%3D%2717%27%20width%3D%2711%27%20height%3D%27101%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2763%27%20y%3D%2714%27%20width%3D%279%27%20height%3D%27104%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2773%27%20y%3D%2719%27%20width%3D%2713%27%20height%3D%2799%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2787%27%20y%3D%2715%27%20width%3D%278%27%20height%3D%27103%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%2796%27%20y%3D%2716%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27107%27%20y%3D%2718%27%20width%3D%279%27%20height%3D%27100%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Leaning%20record%20in%20left%20bay%20--%3E%20%20%3Cg%20transform%3D%27rotate%28-12%20135%20118%29%27%3E%20%20%20%3Crect%20x%3D%27124%27%20y%3D%2720%27%20width%3D%2710%27%20height%3D%2798%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%20%3Crect%20x%3D%27135%27%20y%3D%2722%27%20width%3D%2711%27%20height%3D%2796%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3C/g%3E%20%20%3C%21--%20Right%20bay%20%28vinyls%20%2B%20CD%20stack%29%20--%3E%20%20%3Crect%20x%3D%27192%27%20y%3D%2716%27%20width%3D%2711%27%20height%3D%27102%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27204%27%20y%3D%2714%27%20width%3D%279%27%20height%3D%27104%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27214%27%20y%3D%2717%27%20width%3D%2712%27%20height%3D%27101%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27227%27%20y%3D%2715%27%20width%3D%278%27%20height%3D%27103%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27236%27%20y%3D%2718%27%20width%3D%2710%27%20height%3D%27100%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27247%27%20y%3D%2714%27%20width%3D%2711%27%20height%3D%27104%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27259%27%20y%3D%2716%27%20width%3D%279%27%20height%3D%27102%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Stacked%20CDs%20--%3E%20%20%3Crect%20x%3D%27282%27%20y%3D%27105%27%20width%3D%2762%27%20height%3D%2712%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27285%27%20y%3D%2792%27%20width%3D%2758%27%20height%3D%2712%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27280%27%20y%3D%2779%27%20width%3D%2764%27%20height%3D%2712%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3C%21--%20Bottom%20shelf%20bay%20--%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27248%27%20width%3D%27360%27%20height%3D%2712%27%20fill%3D%27%23cbbba4%27/%3E%20%20%3Crect%20x%3D%270%27%20y%3D%27248%27%20width%3D%27360%27%20height%3D%272%27%20fill%3D%27%23e5dac8%27%20opacity%3D%270.55%27/%3E%20%20%3Crect%20x%3D%27116%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%23cbbba4%27/%3E%20%20%3Crect%20x%3D%27296%27%20y%3D%27130%27%20width%3D%278%27%20height%3D%27118%27%20fill%3D%27%23cbbba4%27/%3E%20%20%3C%21--%20Front-facing%20sleeve%20%2B%20vinyl%20hint%20--%3E%20%20%3Crect%20x%3D%2718%27%20y%3D%27154%27%20width%3D%2778%27%20height%3D%2794%27%20rx%3D%272%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.8%27/%3E%20%20%3Ccircle%20cx%3D%2757%27%20cy%3D%27201%27%20r%3D%2722%27%20fill%3D%27none%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%271%27%20opacity%3D%270.5%27/%3E%20%20%3Ccircle%20cx%3D%2757%27%20cy%3D%27201%27%20r%3D%277%27%20fill%3D%27%23e5dac8%27%20opacity%3D%270.4%27/%3E%20%20%3C%21--%20Middle%20bay%20spines%20--%3E%20%20%3Crect%20x%3D%27132%27%20y%3D%27146%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27143%27%20y%3D%27144%27%20width%3D%2712%27%20height%3D%27104%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27156%27%20y%3D%27148%27%20width%3D%278%27%20height%3D%27100%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27165%27%20y%3D%27145%27%20width%3D%2711%27%20height%3D%27103%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27177%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27187%27%20y%3D%27144%27%20width%3D%2713%27%20height%3D%27104%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27201%27%20y%3D%27149%27%20width%3D%278%27%20height%3D%2799%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27210%27%20y%3D%27146%27%20width%3D%2711%27%20height%3D%27102%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27222%27%20y%3D%27144%27%20width%3D%2710%27%20height%3D%27104%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27233%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Cg%20transform%3D%27rotate%2810%20264%20248%29%27%3E%20%20%20%3Crect%20x%3D%27254%27%20y%3D%27150%27%20width%3D%2711%27%20height%3D%2798%27%20fill%3D%27%23d3c4ad%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%20%3Crect%20x%3D%27266%27%20y%3D%27152%27%20width%3D%2710%27%20height%3D%2796%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3C/g%3E%20%20%3C%21--%20Far%20right%20bay%20--%3E%20%20%3Crect%20x%3D%27312%27%20y%3D%27146%27%20width%3D%2710%27%20height%3D%27102%27%20fill%3D%27%23dcd0bc%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27323%27%20y%3D%27144%27%20width%3D%2711%27%20height%3D%27104%27%20fill%3D%27%23e2d6c3%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27335%27%20y%3D%27147%27%20width%3D%279%27%20height%3D%27101%27%20fill%3D%27%23ece3d5%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%20%3Crect%20x%3D%27345%27%20y%3D%27145%27%20width%3D%2710%27%20height%3D%27103%27%20fill%3D%27%23e6dccb%27%20stroke%3D%27%23b09d83%27%20stroke-width%3D%270.7%27/%3E%20%3C/g%3E%3C/svg%3E");
     }
-    html[data-theme="studio"] .card-meta,
-    html[data-theme="studio"] .badge-format,
-    html[data-theme="studio"] .brand-sub {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      letter-spacing: 0.01em;
+    html[data-theme="archiwum"] .card,
+    html[data-theme="archiwum"] .settings-group,
+    html[data-theme="archiwum"] .note-box {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
-    html[data-theme="studio"] .view-pill.active,
-    html[data-theme="studio"] .tab.active,
-    html[data-theme="studio"] .seg-btn.active {
+    html[data-theme="archiwum"] .view-pill.active,
+    html[data-theme="archiwum"] .tab.active,
+    html[data-theme="archiwum"] .seg-btn.active {
       background: var(--accent);
-      color: #ffffff;
+      color: #fffaf5;
       font-weight: 700;
-      box-shadow: 0 1px 3px rgba(232, 82, 28, 0.30);
     }
-    html[data-theme="studio"] .grid-covers .cover-box {
-      border: 1px solid rgba(24, 24, 24, 0.10);
+    html[data-theme="archiwum"] .grid-covers .cover-box {
+      border: 1px solid rgba(30, 26, 22, 0.08);
     }
-    html[data-theme="studio"] .filter-pill.active {
-      background: #f2eee6;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    html[data-theme="archiwum"] .filter-pill.active {
+      background: #fffdf9;
+      box-shadow: 0 1px 2px rgba(30, 26, 22, 0.08);
     }
-    html[data-theme="studio"] .bottom-nav {
-      background: rgba(216, 211, 201, 0.96);
-      border-top: 1px solid #b3aca0;
+    html[data-theme="archiwum"] .bottom-nav {
+      background: rgba(243, 237, 226, 0.94);
+      border-top: 1px solid rgba(140, 121, 98, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
-    html[data-theme="studio"] .nav-btn.active {
+    html[data-theme="archiwum"] .nav-btn.active {
       color: var(--accent);
     }
 
@@ -329,15 +413,60 @@
     }
 
     /* ---------- View Transition Animations ---------- */
-    #albums-container.is-tucking-media .media-peek {
-      transform: translate(-48%, -50%) scale(0.92);
+    /* Phase 1: Standard -> Okładki (cascading disc tuck + meta fade) */
+    #albums-container.is-cascade-tucking .card .media-peek {
+      transform: translate(-56%, -50%) rotate(-24deg) scale(0.88);
       opacity: 0;
+      transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1) var(--stagger, 0ms),
+                  opacity 200ms ease var(--stagger, 0ms);
     }
-    #albums-container.is-tucking-media .card {
-      opacity: 0.55;
-      transform: scale(0.97);
-      transition: opacity 150ms ease, transform 150ms ease;
+    #albums-container.is-cascade-tucking .card .card-meta {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 180ms ease var(--stagger, 0ms),
+                  transform 180ms ease var(--stagger, 0ms);
     }
+    #albums-container.is-cascade-tucking .card {
+      opacity: 0.45;
+      transform: scale(0.95);
+      transition: opacity 220ms ease var(--stagger, 0ms),
+                  transform 220ms ease var(--stagger, 0ms);
+    }
+
+    /* Phase 1: Okładki -> Standard (cascading cover wave out) */
+    #albums-container.is-cascade-leaving-covers .card {
+      opacity: 0;
+      transform: scale(0.88);
+      transition: opacity 180ms ease var(--stagger, 0ms),
+                  transform 180ms cubic-bezier(0.4, 0, 0.2, 1) var(--stagger, 0ms);
+    }
+
+    /* Phase 2: Enter Okładki (cascading cover wave in) */
+    @keyframes coverCascadeIn {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    #albums-container.view-enter-covers-cascade .card {
+      animation: coverCascadeIn 260ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
+    }
+
+    /* Phase 2: Enter Standard (cascading cards + discs sliding out with subtle overshoot) */
+    @keyframes standardCardCascadeIn {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes mediaCascadeSlideOut {
+      from { transform: translate(-54%, -50%) rotate(-24deg) scale(0.88); opacity: 0; }
+      to { transform: translate(0, -50%) rotate(0deg) scale(1); opacity: 1; }
+    }
+    #albums-container.view-enter-standard-cascade .card {
+      animation: standardCardCascadeIn 250ms cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms) both;
+    }
+    #albums-container.view-enter-standard-cascade .card .media-peek {
+      animation: mediaCascadeSlideOut 340ms cubic-bezier(0.22, 1.16, 0.36, 1) calc(var(--stagger, 0ms) + 70ms) both;
+    }
+
+    /* Standard fallback enter (e.g. from List/Cover Flow) */
     @keyframes viewEnterStandard {
       from { opacity: 0; transform: scale(0.97); }
       to { opacity: 1; transform: scale(1); }
@@ -408,7 +537,14 @@
       box-shadow: var(--brand-mark-shadow);
       transition: width 0.2s ease, height 0.2s ease;
     }
-    .brand-title { font-size: 21px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.1; }
+    .brand-title {
+      font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
     .brand-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -579,7 +715,8 @@
 
     /* List row */
     .grid-list .card { flex-direction: row; align-items: center; padding: 8px 11px; gap: 11px; border-radius: var(--radius-sm); }
-    .grid-list .cover-box { width: 48px; height: 48px; flex-shrink: 0; border-radius: 6px; }
+    .grid-list .cover-stage { width: 48px; height: 48px; flex-shrink: 0; padding: 0; background: transparent; }
+    .grid-list .cover-box { width: 48px; height: 48px; flex-shrink: 0; border-radius: 6px; box-shadow: none; }
     .grid-list .badge-format, .grid-list .cover-placeholder span { display: none; }
     .grid-list .card-meta { padding: 0; flex: 1; min-width: 0; }
     .grid-list .card-sub { display: none; }
@@ -974,20 +1111,30 @@
     <div class="topbar-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <!-- Minimalist sleeve + vinyl peeking out -->
+          <!-- Shelf with 3 vertical record spines + 1 leaning vinyl sleeve -->
           <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
-            <circle cx="26.8" cy="20" r="9.8" fill="#202026" stroke="#858596" stroke-width="1.2"/>
-            <circle cx="26.8" cy="20" r="7.1" stroke="#4d4d5c" stroke-width="0.9"/>
-            <circle cx="26.8" cy="20" r="3.2" fill="#e5484d"/>
-            <circle cx="26.8" cy="20" r="0.9" fill="#0c0c0e"/>
-            <rect x="3.5" y="9" width="22" height="22" rx="2.8" fill="#f2f2f5"/>
-            <rect x="6.7" y="12.2" width="15.6" height="15.6" rx="1.4" fill="#16161b"/>
-            <circle cx="14.5" cy="18.4" r="2.15" fill="#e5484d"/>
-            <rect x="10.1" y="23.2" width="8.8" height="1.4" rx="0.7" fill="#dcdce6"/>
+            <!-- Shelf base line -->
+            <line x1="4" y1="33" x2="36" y2="33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- 3 vertical record spines -->
+            <rect x="6.5" y="9" width="4" height="23" rx="0.8" fill="currentColor"/>
+            <rect x="7.5" y="26.5" width="2" height="1.2" fill="var(--bg)"/>
+            <rect x="7.5" y="29" width="2" height="1.2" fill="var(--bg)"/>
+            <rect x="11.5" y="9" width="3.8" height="23" rx="0.8" fill="currentColor" opacity="0.88"/>
+            <rect x="12.4" y="27.5" width="2" height="1.2" fill="var(--bg)"/>
+            <rect x="16.3" y="9" width="3.8" height="23" rx="0.8" fill="currentColor"/>
+            <rect x="17.2" y="12" width="2" height="2.2" fill="var(--accent)"/>
+            <rect x="17.2" y="28.5" width="2" height="1.2" fill="var(--bg)"/>
+            <!-- Leaning vinyl record sleeve -->
+            <g transform="rotate(-14 27 32)">
+              <rect x="21.5" y="11" width="13.5" height="20.5" rx="1.2" fill="var(--accent)" stroke="currentColor" stroke-width="1.1"/>
+              <ellipse cx="28.2" cy="21.2" rx="4.6" ry="7.4" fill="#141210"/>
+              <ellipse cx="28.2" cy="21.2" rx="1.5" ry="2.4" fill="var(--accent)"/>
+              <circle cx="28.2" cy="21.2" r="0.6" fill="#141210"/>
+            </g>
           </svg>
         </div>
         <div>
-          <div class="brand-title">Płytoteka</div>
+          <div class="brand-title">PŁYTOTEKA</div>
           <span class="brand-sub" id="sync-status">Baza lokalna (offline)</span>
         </div>
       </div>
@@ -1162,9 +1309,17 @@
         <div class="settings-group">
           <h3>Tło aplikacji (motyw)</h3>
           <div class="segmented" role="group" aria-label="Tło aplikacji">
-            <button type="button" class="seg-btn active" data-theme-choice="analog">Analogowy</button>
-            <button type="button" class="seg-btn" data-theme-choice="studio">Studyjny</button>
-            <button type="button" class="seg-btn" data-theme-choice="dark">Czarny</button>
+            <button type="button" class="seg-btn active" data-theme-choice="sklep">Sklep</button>
+            <button type="button" class="seg-btn" data-theme-choice="salon">Salon</button>
+            <button type="button" class="seg-btn" data-theme-choice="archiwum">Archiwum</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Animacje przejść między widokami</h3>
+          <div class="segmented" role="group" aria-label="Animacje przejść między widokami">
+            <button type="button" class="seg-btn active" data-anim-choice="on">Włączone</button>
+            <button type="button" class="seg-btn" data-anim-choice="off">Wyłączone</button>
           </div>
         </div>
 
@@ -1221,7 +1376,7 @@
         </div>
 
         <div class="note-box">
-          <strong>Płytoteka 0.9.3</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
+          <strong>PŁYTOTEKA 0.9.5</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
         </div>
       </div>
     </section>
@@ -1822,32 +1977,37 @@
     if (!ALLOWED_VIEWS.includes(storedView)) storedView = 'standard';
 
     const THEME_KEY = 'plytoteka_theme_v1';
-    const ALLOWED_THEMES = ['analog', 'studio', 'dark'];
-    let rawStoredTheme = localStorage.getItem(THEME_KEY) || 'analog';
-    if (rawStoredTheme === 'light') rawStoredTheme = 'studio';
-    let currentTheme = ALLOWED_THEMES.includes(rawStoredTheme) ? rawStoredTheme : 'analog';
+    const ALLOWED_THEMES = ['sklep', 'salon', 'archiwum'];
+    function normalizeThemeId(t) {
+      if (t === 'analog') return 'sklep';
+      if (t === 'dark') return 'salon';
+      if (t === 'studio' || t === 'light') return 'archiwum';
+      return ALLOWED_THEMES.includes(t) ? t : 'sklep';
+    }
+    let currentTheme = normalizeThemeId(localStorage.getItem(THEME_KEY) || 'sklep');
+
+    const ANIM_KEY = 'plytoteka_anims_v1';
+    let animationsEnabled = localStorage.getItem(ANIM_KEY) !== 'off';
+
+    function syncAnimButtons() {
+      document.querySelectorAll('[data-anim-choice]').forEach((b) => {
+        const isOn = b.dataset.animChoice === 'on';
+        b.classList.toggle('active', isOn === animationsEnabled);
+      });
+    }
 
     const LIST_SORT_KEY = 'plytoteka_list_sort_v1';
     let listSortMode = localStorage.getItem(LIST_SORT_KEY) === 'title' ? 'title' : 'artist';
 
     function applyTheme(theme) {
-      const normalized = theme === 'light' ? 'studio' : theme;
-      currentTheme = ALLOWED_THEMES.includes(normalized) ? normalized : 'analog';
-      if (currentTheme === 'studio') {
-        document.documentElement.setAttribute('data-theme', 'studio');
-        document.documentElement.style.colorScheme = 'light';
-      } else if (currentTheme === 'dark') {
-        document.documentElement.removeAttribute('data-theme');
-        document.documentElement.style.colorScheme = 'dark';
-      } else {
-        document.documentElement.setAttribute('data-theme', 'analog');
-        document.documentElement.style.colorScheme = 'dark';
-      }
+      currentTheme = normalizeThemeId(theme);
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      document.documentElement.style.colorScheme = currentTheme === 'archiwum' ? 'light' : 'dark';
       const metaTheme = $('meta-theme-color');
       if (metaTheme) {
         metaTheme.setAttribute(
           'content',
-          currentTheme === 'studio' ? '#d8d3c9' : (currentTheme === 'dark' ? '#0c0c0e' : '#241a14')
+          currentTheme === 'archiwum' ? '#f3ede2' : (currentTheme === 'salon' ? '#0e161f' : '#17110c')
         );
       }
       document.querySelectorAll('[data-theme-choice]').forEach((b) => {
@@ -3583,7 +3743,7 @@
 
     async function exportJSON() {
       const date = new Date().toISOString().slice(0, 10);
-      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.3', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
+      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.5', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
       if (res === 'downloaded') toast('Wyeksportowano kopię JSON.');
       else if (res === 'shared') toast('Udostępniono kopię JSON.');
     }
@@ -3698,13 +3858,23 @@
     function syncListSortButtons() {
       document.querySelectorAll('[data-theme-choice]').forEach((b) => {
       b.onclick = () => {
-        const next = ALLOWED_THEMES.includes(b.dataset.themeChoice) ? b.dataset.themeChoice : 'analog';
+        const next = normalizeThemeId(b.dataset.themeChoice);
         try { localStorage.setItem(THEME_KEY, next); } catch {}
         applyTheme(next);
-        const label = next === 'studio' ? 'studyjny' : (next === 'dark' ? 'czarny' : 'analogowy');
+        const label = next === 'archiwum' ? 'Archiwum' : (next === 'salon' ? 'Salon' : 'Sklep');
         toast(`Ustawiono motyw: ${label}.`);
       };
     });
+
+      document.querySelectorAll('[data-anim-choice]').forEach((b) => {
+        b.onclick = () => {
+          animationsEnabled = b.dataset.animChoice !== 'off';
+          try { localStorage.setItem(ANIM_KEY, animationsEnabled ? 'on' : 'off'); } catch {}
+          syncAnimButtons();
+          toast(animationsEnabled ? 'Animacje przejść włączone.' : 'Animacje przejść wyłączone.');
+        };
+      });
+      syncAnimButtons();
 
     document.querySelectorAll('[data-list-sort]').forEach((b) => {
         b.classList.toggle('active', b.dataset.listSort === listSortMode);
@@ -3909,7 +4079,7 @@
 
     $('btn-saf-save-json').onclick = () => {
       const date = new Date().toISOString().slice(0, 10);
-      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.3', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.5', exportedAt: new Date().toISOString(), albums }, null, 2);
       safSave(`plytoteka-${date}.json`, 'application/json', payload);
     };
 
@@ -3975,7 +4145,7 @@
     };
 
     $('btn-copy-json').onclick = () => {
-      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.3', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.5', exportedAt: new Date().toISOString(), albums }, null, 2);
       copyTextSafe(payload, 'JSON');
     };
 
@@ -4036,6 +4206,26 @@
     });
 
     let viewTransitionTimer = null;
+    const ALL_VIEW_ANIM_CLASSES = [
+      'is-cascade-tucking',
+      'is-cascade-leaving-covers',
+      'view-enter-standard-cascade',
+      'view-enter-covers-cascade',
+      'view-enter-standard',
+      'view-enter-covers',
+      'view-enter-coverflow',
+      'view-enter-list'
+    ];
+
+    function applyCardStagger(container, stepMs, maxCards) {
+      if (!container) return;
+      const cards = container.querySelectorAll('.card');
+      for (let i = 0; i < cards.length; i++) {
+        const delay = i < maxCards ? (i * stepMs) : 0;
+        cards[i].style.setProperty('--stagger', `${delay}ms`);
+      }
+    }
+
     function switchCollectionView(nextView) {
       const target = ALLOWED_VIEWS.includes(nextView) ? nextView : 'standard';
       if (target === currentView) return;
@@ -4046,31 +4236,56 @@
         viewTransitionTimer = null;
       }
 
-      const applySwitch = () => {
+      if (!animationsEnabled || !container) {
+        if (container) container.classList.remove(...ALL_VIEW_ANIM_CLASSES);
         currentView = target;
         localStorage.setItem('plytoteka_view', currentView);
         render();
-        const animClass = `view-enter-${target}`;
-        container.classList.remove(
-          'is-tucking-media',
-          'view-enter-standard',
-          'view-enter-covers',
-          'view-enter-coverflow',
-          'view-enter-list'
-        );
+        return;
+      }
+
+      const isStdToCovers = prev === 'standard' && target === 'covers';
+      const isCoversToStd = prev === 'covers' && target === 'standard';
+
+      const finishSwitch = () => {
+        currentView = target;
+        localStorage.setItem('plytoteka_view', currentView);
+        render();
+        container.classList.remove(...ALL_VIEW_ANIM_CLASSES);
+
+        let animClass = `view-enter-${target}`;
+        let cleanupMs = 320;
+        if (isStdToCovers) {
+          animClass = 'view-enter-covers-cascade';
+          applyCardStagger(container, 18, 16);
+          cleanupMs = 600;
+        } else if (isCoversToStd) {
+          animClass = 'view-enter-standard-cascade';
+          applyCardStagger(container, 24, 12);
+          cleanupMs = 720;
+        }
+
         void container.offsetWidth;
         container.classList.add(animClass);
         viewTransitionTimer = setTimeout(() => {
           container.classList.remove(animClass);
           viewTransitionTimer = null;
-        }, 320);
+        }, cleanupMs);
       };
 
-      if (prev === 'standard' && target === 'covers' && container) {
-        container.classList.add('is-tucking-media');
-        viewTransitionTimer = setTimeout(applySwitch, 155);
+      container.classList.remove(...ALL_VIEW_ANIM_CLASSES);
+      if (isStdToCovers) {
+        applyCardStagger(container, 20, 12);
+        void container.offsetWidth;
+        container.classList.add('is-cascade-tucking');
+        viewTransitionTimer = setTimeout(finishSwitch, 360);
+      } else if (isCoversToStd) {
+        applyCardStagger(container, 14, 16);
+        void container.offsetWidth;
+        container.classList.add('is-cascade-leaving-covers');
+        viewTransitionTimer = setTimeout(finishSwitch, 240);
       } else {
-        applySwitch();
+        finishSwitch();
       }
     }
 
