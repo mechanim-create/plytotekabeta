@@ -24,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>Płytoteka 0.9</title>
+  <title>Płytoteka 0.9.1</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -709,7 +709,7 @@
       .grid-list .list-extra { font-size: 11.5px; }
     }
 
-    /* ---------- Analog Theme (Płytoteka 0.9 default) ---------- */
+    /* ---------- Analog Theme (Płytoteka 0.9.1 default) ---------- */
     html[data-theme="analog"] {
       --bg: #181614;
       --surface: #211e1b;
@@ -1010,7 +1010,7 @@
         </div>
 
         <div class="note-box">
-          <strong>Płytoteka 0.9</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
+          <strong>Płytoteka 0.9.1</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
         </div>
       </div>
     </section>
@@ -3362,7 +3362,7 @@
 
     async function exportJSON() {
       const date = new Date().toISOString().slice(0, 10);
-      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
+      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.1', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
       if (res === 'downloaded') toast('Wyeksportowano kopię JSON.');
       else if (res === 'shared') toast('Udostępniono kopię JSON.');
     }
@@ -3687,7 +3687,7 @@
 
     $('btn-saf-save-json').onclick = () => {
       const date = new Date().toISOString().slice(0, 10);
-      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.1', exportedAt: new Date().toISOString(), albums }, null, 2);
       safSave(`plytoteka-${date}.json`, 'application/json', payload);
     };
 
@@ -3753,7 +3753,7 @@
     };
 
     $('btn-copy-json').onclick = () => {
-      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.1', exportedAt: new Date().toISOString(), albums }, null, 2);
       copyTextSafe(payload, 'JSON');
     };
 
