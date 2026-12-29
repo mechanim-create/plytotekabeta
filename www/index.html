@@ -3,12 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" id="meta-theme-color" content="#0c0c0e" />
+  <meta name="theme-color" id="meta-theme-color" content="#161412" />
   <script>
     try {
-      if (localStorage.getItem('plytoteka_theme_v1') === 'light') {
+      const t = localStorage.getItem('plytoteka_theme_v1') || 'analog';
+      const meta = document.getElementById('meta-theme-color');
+      if (t === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
-        document.getElementById('meta-theme-color').setAttribute('content', '#ffffff');
+        if (meta) meta.setAttribute('content', '#ffffff');
+      } else if (t === 'dark') {
+        document.documentElement.removeAttribute('data-theme');
+        if (meta) meta.setAttribute('content', '#0c0c0e');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'analog');
+        if (meta) meta.setAttribute('content', '#161412');
       }
     } catch (e) {}
   </script>
@@ -16,7 +24,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>Płytoteka</title>
+  <title>Płytoteka 0.9.2</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -106,6 +114,84 @@
       --toast-text: #f5f5f7;
       --toast-border: #2a2a32;
       --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+    html[data-theme="analog"] {
+      color-scheme: dark;
+      --bg: #161412;
+      --surface: #1f1c19;
+      --surface-2: #2a2521;
+      --surface-3: #36302a;
+      --recessed: #12100e;
+      --border: #3a332c;
+      --card-hover-border: #c85d38;
+      --card-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      --text: #f3ede2;
+      --muted: #b7ab9a;
+      --subtle: #8c8070;
+      --accent: #c85d38;
+      --accent-hover: #dc6b44;
+      --topbar-bg: rgba(22, 20, 18, 0.94);
+      --brand-mark-bg: #26211d;
+      --brand-mark-border: #443b33;
+      --brand-mark-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+      --hero-btn-shadow: 0 4px 14px rgba(200, 93, 56, 0.34);
+      --fab-shadow: 0 10px 26px rgba(200, 93, 56, 0.42), 0 4px 12px rgba(0, 0, 0, 0.55);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #2d2722, #181512);
+      --alpha-border: rgba(243, 237, 226, 0.08);
+      --spinner-track: rgba(243, 237, 226, 0.22);
+      --modal-backdrop: rgba(10, 9, 8, 0.78);
+      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      --demo-bg: rgba(200, 93, 56, 0.12);
+      --demo-border: rgba(200, 93, 56, 0.35);
+      --demo-text: #f0b89e;
+      --toast-bg: #28231f;
+      --toast-text: #f3ede2;
+      --toast-border: #443b33;
+      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      --radius: 10px;
+      --radius-sm: 6px;
+    }
+    html[data-theme="analog"] body {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(243, 237, 226, 0.035) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+    html[data-theme="analog"] .brand-title {
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    html[data-theme="analog"] .album-card {
+      border-bottom: 2px solid #443b33;
+    }
+    html[data-theme="analog"] .album-meta,
+    html[data-theme="analog"] .list-fmt,
+    html[data-theme="analog"] .brand-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.01em;
+    }
+    html[data-theme="analog"] .view-pill.active,
+    html[data-theme="analog"] .tab.active,
+    html[data-theme="analog"] .seg-btn.active {
+      background: #2f2924;
+      color: #f3ede2;
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+    html[data-theme="analog"] .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fffaf5;
+    }
+    html[data-theme="analog"] .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    html[data-theme="analog"] .bottom-nav {
+      border-top: 1px solid #3a332c;
+      background: rgba(22, 20, 18, 0.96);
+    }
+    html[data-theme="analog"] .nav-btn.active {
+      color: #e57a54;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -895,8 +981,9 @@
         <div class="settings-group">
           <h3>Tło aplikacji (motyw)</h3>
           <div class="segmented" role="group" aria-label="Tło aplikacji">
-            <button type="button" class="seg-btn active" data-theme-choice="dark">Ciemne</button>
-            <button type="button" class="seg-btn" data-theme-choice="light">Białe</button>
+            <button type="button" class="seg-btn active" data-theme-choice="analog">Analogowy</button>
+            <button type="button" class="seg-btn" data-theme-choice="dark">Czarny</button>
+            <button type="button" class="seg-btn" data-theme-choice="light">Biały</button>
           </div>
         </div>
 
@@ -953,7 +1040,7 @@
         </div>
 
         <div class="note-box">
-          <strong>Płytoteka v1.7.4</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
+          <strong>Płytoteka 0.9.2</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
         </div>
       </div>
     </section>
@@ -1554,22 +1641,32 @@
     if (!ALLOWED_VIEWS.includes(storedView)) storedView = 'standard';
 
     const THEME_KEY = 'plytoteka_theme_v1';
-    let currentTheme = localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    const ALLOWED_THEMES = ['analog', 'dark', 'light'];
+    const rawStoredTheme = localStorage.getItem(THEME_KEY) || 'analog';
+    let currentTheme = ALLOWED_THEMES.includes(rawStoredTheme) ? rawStoredTheme : 'analog';
 
     const LIST_SORT_KEY = 'plytoteka_list_sort_v1';
     let listSortMode = localStorage.getItem(LIST_SORT_KEY) === 'title' ? 'title' : 'artist';
 
     function applyTheme(theme) {
-      currentTheme = theme === 'light' ? 'light' : 'dark';
+      currentTheme = ALLOWED_THEMES.includes(theme) ? theme : 'analog';
       if (currentTheme === 'light') {
         document.documentElement.setAttribute('data-theme', 'light');
         document.documentElement.style.colorScheme = 'light';
-      } else {
+      } else if (currentTheme === 'dark') {
         document.documentElement.removeAttribute('data-theme');
+        document.documentElement.style.colorScheme = 'dark';
+      } else {
+        document.documentElement.setAttribute('data-theme', 'analog');
         document.documentElement.style.colorScheme = 'dark';
       }
       const metaTheme = $('meta-theme-color');
-      if (metaTheme) metaTheme.setAttribute('content', currentTheme === 'light' ? '#ffffff' : '#0c0c0e');
+      if (metaTheme) {
+        metaTheme.setAttribute(
+          'content',
+          currentTheme === 'light' ? '#ffffff' : (currentTheme === 'dark' ? '#0c0c0e' : '#161412')
+        );
+      }
       document.querySelectorAll('[data-theme-choice]').forEach((b) => {
         b.classList.toggle('active', b.dataset.themeChoice === currentTheme);
       });
@@ -3296,7 +3393,7 @@
 
     async function exportJSON() {
       const date = new Date().toISOString().slice(0, 10);
-      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '1.7.4', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
+      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.2', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
       if (res === 'downloaded') toast('Wyeksportowano kopię JSON.');
       else if (res === 'shared') toast('Udostępniono kopię JSON.');
     }
@@ -3411,10 +3508,11 @@
     function syncListSortButtons() {
       document.querySelectorAll('[data-theme-choice]').forEach((b) => {
       b.onclick = () => {
-        const next = b.dataset.themeChoice === 'light' ? 'light' : 'dark';
+        const next = ALLOWED_THEMES.includes(b.dataset.themeChoice) ? b.dataset.themeChoice : 'analog';
         try { localStorage.setItem(THEME_KEY, next); } catch {}
         applyTheme(next);
-        toast(next === 'light' ? 'Ustawiono białe tło.' : 'Ustawiono ciemne tło.');
+        const label = next === 'light' ? 'biały' : (next === 'dark' ? 'czarny' : 'analogowy');
+        toast(`Ustawiono motyw: ${label}.`);
       };
     });
 
@@ -3621,7 +3719,7 @@
 
     $('btn-saf-save-json').onclick = () => {
       const date = new Date().toISOString().slice(0, 10);
-      const payload = JSON.stringify({ app: 'Płytoteka', version: '1.7.4', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.2', exportedAt: new Date().toISOString(), albums }, null, 2);
       safSave(`plytoteka-${date}.json`, 'application/json', payload);
     };
 
@@ -3687,7 +3785,7 @@
     };
 
     $('btn-copy-json').onclick = () => {
-      const payload = JSON.stringify({ app: 'plytoteka', version: '1.7.4', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.2', exportedAt: new Date().toISOString(), albums }, null, 2);
       copyTextSafe(payload, 'JSON');
     };
 
