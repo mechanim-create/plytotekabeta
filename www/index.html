@@ -1,0 +1,3897 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="meta-theme-color" content="#0c0c0e" />
+  <script>
+    try {
+      const t = localStorage.getItem('plytoteka_theme_v1') || 'analog';
+      const meta = document.getElementById('meta-theme-color');
+      if (t === 'light') {
+        document.documentElement.setAttribute('data-theme', 'light');
+        if (meta) meta.setAttribute('content', '#ffffff');
+      } else if (t === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        if (meta) meta.setAttribute('content', '#0c0c0e');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'analog');
+        if (meta) meta.setAttribute('content', '#181614');
+      }
+    } catch (e) {}
+  </script>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Płytoteka" />
+  <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
+  <title>Płytoteka 0.9</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c0c0e;
+      --surface: #151518;
+      --surface-2: #1c1c21;
+      --surface-3: #24242b;
+      --recessed: #0c0c0e;
+      --border: #2a2a32;
+      --card-hover-border: #42424f;
+      --card-shadow: none;
+      --text: #f2f2f5;
+      --muted: #9898a6;
+      --subtle: #787886;
+      --accent: #e5484d;
+      --accent-hover: #f05a5f;
+      --ok: #30a46c;
+      --warn: #f5a524;
+      --topbar-bg: rgba(12, 12, 14, 0.90);
+      --brand-mark-bg: #1c1c21;
+      --brand-mark-border: #2a2a32;
+      --brand-mark-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --hero-btn-shadow: 0 6px 20px rgba(229, 72, 77, 0.35);
+      --fab-shadow: 0 12px 30px rgba(229, 72, 77, 0.48), 0 4px 12px rgba(0, 0, 0, 0.55);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #23232b, #141418);
+      --alpha-border: rgba(255, 255, 255, 0.06);
+      --spinner-track: rgba(255, 255, 255, 0.25);
+      --modal-backdrop: rgba(0, 0, 0, 0.72);
+      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --demo-bg: rgba(245, 165, 36, 0.1);
+      --demo-border: rgba(245, 165, 36, 0.3);
+      --demo-text: #ffd382;
+      --danger-text: #ff6b6e;
+      --danger-border: rgba(229, 72, 77, 0.35);
+      --danger-bg: rgba(229, 72, 77, 0.08);
+      --danger-hover: rgba(229, 72, 77, 0.16);
+      --log-ok: #6ee7a8;
+      --log-miss: #ffd382;
+      --log-err: #ff8a8d;
+      --toast-bg: #24242b;
+      --toast-text: #f2f2f5;
+      --toast-border: #2a2a32;
+      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #f3f3f6;
+      --surface-3: #e7e7ee;
+      --recessed: #f5f5f8;
+      --border: #dcdce4;
+      --card-hover-border: #b4b4c4;
+      --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      --text: #121216;
+      --muted: #5a5a69;
+      --subtle: #6e6e7d;
+      --topbar-bg: rgba(255, 255, 255, 0.92);
+      --brand-mark-bg: #16161b;
+      --brand-mark-border: rgba(0, 0, 0, 0.12);
+      --brand-mark-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      --hero-btn-shadow: 0 6px 16px rgba(229, 72, 77, 0.28);
+      --fab-shadow: 0 10px 26px rgba(229, 72, 77, 0.38), 0 4px 12px rgba(0, 0, 0, 0.18);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #f5f5f8, #e6e6ee);
+      --alpha-border: rgba(0, 0, 0, 0.08);
+      --spinner-track: rgba(0, 0, 0, 0.15);
+      --modal-backdrop: rgba(12, 12, 16, 0.45);
+      --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.20);
+      --demo-bg: rgba(217, 119, 6, 0.10);
+      --demo-border: rgba(217, 119, 6, 0.32);
+      --demo-text: #92400e;
+      --danger-text: #c92a2e;
+      --danger-border: rgba(229, 72, 77, 0.38);
+      --danger-bg: rgba(229, 72, 77, 0.07);
+      --danger-hover: rgba(229, 72, 77, 0.14);
+      --log-ok: #15803d;
+      --log-miss: #a16207;
+      --log-err: #c92a2e;
+      --toast-bg: #18181c;
+      --toast-text: #f5f5f7;
+      --toast-border: #2a2a32;
+      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+    }
+    body { padding-bottom: calc(148px + var(--safe-bottom)); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: none; }
+    a { color: var(--accent); }
+
+    /* Header — bigger logo & bigger primary + Dodaj button */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      transition: padding 0.2s ease;
+    }
+    .topbar-inner {
+      max-width: 1280px; margin: 0 auto;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+    .brand-mark {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--brand-mark-bg); border: 1px solid var(--brand-mark-border);
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: var(--brand-mark-shadow);
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+    .brand-title { font-size: 21px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-3); }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-add-hero {
+      padding: 11px 18px; font-size: 15px; font-weight: 700;
+      border-radius: 12px; letter-spacing: -0.01em;
+      box-shadow: var(--hero-btn-shadow);
+    }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+    .btn-danger { color: var(--danger-text); border-color: var(--danger-border); background: var(--danger-bg); }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .hidden { display: none !important; }
+
+    /* Sub-bar for utility actions (keeps header super clean around big logo + Dodaj) */
+    .utility-strip {
+      max-width: 1280px; margin: 0 auto 12px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    /* Floating Action Button (+) — appears smoothly while scrolling down */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(80px + var(--safe-bottom));
+      z-index: 60;
+      width: 60px; height: 60px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #fff;
+      display: grid; place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: var(--fab-shadow);
+      opacity: 0;
+      transform: translateY(18px) scale(0.84);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
+    }
+    .fab.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .fab:hover { background: var(--accent-hover); }
+    .fab:active { transform: translateY(0) scale(0.94); }
+
+    /* Container */
+    .container { max-width: 1280px; margin: 0 auto; padding: 14px; }
+
+    /* Controls bar */
+    .controls { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .input, .select, .textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px 12px; font-size: 14px; color: var(--text);
+      outline: none; transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 70px; }
+    .search-wrap { position: relative; flex: 1 1 220px; }
+    .search-wrap .input { padding-left: 34px; }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+    .filters-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .filters-row .select { width: auto; flex: 1 1 140px; max-width: 220px; font-size: 13px; padding: 7px 10px; }
+    .list-sort-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 10px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); white-space: nowrap;
+    }
+    .list-sort-badge strong { color: var(--text); }
+
+    .view-pills {
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 2px; gap: 2px; margin-left: auto;
+    }
+    .view-pill {
+      padding: 6px 11px; font-size: 12px; border-radius: 6px; color: var(--muted); font-weight: 550;
+    }
+    .view-pill.active { background: var(--surface-3); color: var(--text); }
+
+    .stats-strip {
+      display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+      margin-bottom: 12px; align-items: center;
+    }
+    .stats-strip strong { color: var(--text); }
+    .demo-banner {
+      margin-left: auto; display: inline-flex; align-items: center; gap: 8px;
+      background: var(--demo-bg); border: 1px solid var(--demo-border);
+      color: var(--demo-text); padding: 4px 10px; border-radius: 999px; font-size: 11px;
+    }
+
+    /* Album grids — max view is Standard (no Large view) */
+    .grid { display: grid; gap: 12px; }
+    .grid-standard { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+    .grid-compact { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+    .grid-covers { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+    @media (max-width: 600px) {
+      .grid-covers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+    }
+    @media (min-width: 900px) {
+      .grid-covers { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 5px; }
+    }
+    .grid-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .list-alpha-head {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
+      color: var(--accent); padding: 8px 4px 2px;
+      border-bottom: 1px solid var(--alpha-border);
+      margin-top: 6px;
+    }
+    .list-alpha-head:first-child { margin-top: 0; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; cursor: pointer; transition: transform 0.14s, border-color 0.14s;
+      display: flex; flex-direction: column; box-shadow: var(--card-shadow);
+    }
+    .card:hover { border-color: var(--card-hover-border); transform: translateY(-1px); }
+    .grid-covers .card { border-radius: 4px; border-color: transparent; }
+    .grid-covers .card-meta { display: none; }
+
+    .cover-box {
+      position: relative; aspect-ratio: 1 / 1; background: var(--surface-2); overflow: hidden;
+      display: grid; place-items: center;
+    }
+    .cover-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-placeholder {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; gap: 6px; padding: 10px; text-align: center;
+      background: var(--placeholder-bg);
+      color: var(--muted); font-size: 11px;
+    }
+    .badge-format {
+      position: absolute; top: 6px; left: 6px; font-size: 10px; font-weight: 700;
+      background: rgba(12,12,14,0.78); color: #fff; padding: 2px 6px; border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(4px);
+    }
+    .grid-covers .badge-format, .grid-covers .badge-status { display: none; }
+    .badge-status {
+      position: absolute; bottom: 6px; left: 6px; right: 6px; font-size: 10px; font-weight: 600;
+      background: rgba(12,12,14,0.86); color: #fff; padding: 4px 7px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .card-meta { padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .card-title { font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-artist { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 11px; color: var(--subtle); display: flex; justify-content: space-between; gap: 6px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .grid-compact .card-meta { padding: 6px 7px; }
+    .grid-compact .card-title { font-size: 12px; }
+    .grid-compact .card-sub { display: none; }
+
+    /* List row */
+    .grid-list .card { flex-direction: row; align-items: center; padding: 8px 11px; gap: 11px; border-radius: var(--radius-sm); }
+    .grid-list .cover-box { width: 48px; height: 48px; flex-shrink: 0; border-radius: 6px; }
+    .grid-list .badge-format, .grid-list .cover-placeholder span { display: none; }
+    .grid-list .card-meta { padding: 0; flex: 1; min-width: 0; }
+    .grid-list .card-sub { display: none; }
+    .grid-list .card-title { font-size: 14px; }
+    .list-extra { display: none; font-size: 12px; color: var(--muted); gap: 10px; align-items: center; white-space: nowrap; flex-shrink: 0; }
+    .grid-list .list-extra { display: flex; }
+    .list-date { font-variant-numeric: tabular-nums; font-weight: 550; }
+    .list-fmt { font-size: 11px; opacity: 0.85; padding: 2px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); }
+
+    /* Cover Flow 3D Shelf View (v1.7.1 — anti-flicker) */
+    .coverflow-shell {
+      position: relative; z-index: 1; isolation: isolate;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 8px 0 18px; width: 100%; overflow: hidden;
+    }
+    .coverflow-stage {
+      position: relative; width: 100%;
+      padding: 24px 0 28px;
+    }
+    .coverflow-track {
+      display: flex; align-items: center; gap: 8px;
+      overflow-x: auto; overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px calc(50% - 105px) 20px;
+      scrollbar-width: none;
+    }
+    .coverflow-track::-webkit-scrollbar { display: none; }
+    .cf-item {
+      position: relative;
+      flex: 0 0 210px; width: 210px;
+      scroll-snap-align: center;
+      cursor: pointer;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cf-cover {
+      width: 210px; height: 210px;
+      border-radius: 10px; overflow: hidden;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
+      position: relative;
+    }
+    html[data-theme="light"] .cf-cover {
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.14);
+    }
+    .cf-cover img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .cf-reflection {
+      width: 184px; height: 10px; margin: 9px auto 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.36) 0%, rgba(0, 0, 0, 0) 72%);
+      pointer-events: none;
+    }
+    html[data-theme="light"] .cf-reflection {
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0) 72%);
+    }
+    .coverflow-shelf-bar {
+      width: min(92%, 640px); height: 6px; margin: -16px auto 4px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--border) 14%, var(--card-hover-border) 50%, var(--border) 86%, transparent);
+    }
+    .coverflow-meta {
+      text-align: center; max-width: 440px; padding: 4px 12px 0;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .coverflow-title { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .coverflow-artist { font-size: 13.5px; color: var(--muted); }
+    .coverflow-sub { font-size: 12px; color: var(--subtle); font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .coverflow-nav-row {
+      display: flex; align-items: center; gap: 10px; margin-top: 6px;
+    }
+    .coverflow-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; }
+
+    @media (max-width: 600px) {
+      .coverflow-track { padding: 10px calc(50% - 92px) 18px; gap: 6px; }
+      .cf-item { flex: 0 0 184px; width: 184px; }
+      .cf-cover { width: 184px; height: 184px; }
+      .cf-reflection { width: 160px; }
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 12px; height: 12px; border: 2px solid var(--spinner-track);
+      border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .badge-status .spinner { border-color: rgba(255,255,255,0.28); border-top-color: var(--accent); }
+    html[data-theme="light"] .view-pill.active,
+    html[data-theme="light"] .tab.active,
+    html[data-theme="light"] .seg-btn.active { background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.10); }
+    html[data-theme="light"] .grid-covers .cover-box { border: 1px solid rgba(0,0,0,0.06); }
+
+    /* Empty state */
+    .empty {
+      background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+      padding: 40px 20px; text-align: center; color: var(--muted);
+    }
+    .empty h3 { margin: 8px 0 6px; color: var(--text); font-size: 16px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: var(--modal-backdrop); backdrop-filter: blur(5px);
+      z-index: 80; display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      width: 100%; max-width: 580px; max-height: 92vh; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: var(--modal-shadow);
+    }
+    .modal-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .modal-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-foot {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+    }
+
+    .tabs { display: flex; gap: 4px; background: var(--recessed); padding: 4px; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .tab { flex: 1; padding: 9px 10px; font-size: 13px; font-weight: 650; color: var(--muted); border-radius: 6px; white-space: nowrap; }
+    .tab.active { background: var(--surface-3); color: var(--text); }
+
+    .diag-line { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .diag-err { color: var(--log-err); }
+    .diag-ok { color: var(--log-ok); }
+    .settings-group {
+      background: var(--recessed); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .settings-group h3 { margin: 0; font-size: 13px; color: var(--text); }
+    .segmented {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 3px;
+    }
+    .seg-btn {
+      padding: 8px 10px; font-size: 13px; font-weight: 600;
+      border-radius: 6px; color: var(--muted);
+    }
+    .seg-btn.active { background: var(--surface-3); color: var(--text); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); cursor: pointer; }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+    /* Search results & candidate covers */
+    .result-list { display: flex; flex-direction: column; gap: 8px; }
+    .result-item {
+      display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--recessed);
+    }
+    .result-item img, .result-thumb {
+      width: 52px; height: 52px; border-radius: 6px; object-fit: cover; background: var(--surface-2); flex-shrink: 0;
+    }
+    .result-info { flex: 1; min-width: 0; }
+    .result-info strong { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .result-info span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .candidates-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+    .candidate-card {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--recessed);
+      cursor: pointer; transition: border-color 0.15s; text-align: left; padding: 0;
+    }
+    .candidate-card:hover { border-color: var(--accent); }
+    .candidate-card img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
+    .candidate-card span { display: block; font-size: 10px; color: var(--muted); padding: 4px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Scanner box */
+    #scanner-reader {
+      width: 100%; min-height: 220px; border-radius: var(--radius-sm); overflow: hidden;
+      background: #000; border: 1px solid var(--border);
+    }
+
+    /* Progress & log */
+    .progress-bar { height: 8px; background: var(--recessed); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    .log-box {
+      background: var(--recessed); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px; max-height: 210px; overflow-y: auto; font-size: 12px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .log-ok { color: var(--log-ok); }
+    .log-miss { color: var(--log-miss); }
+    .log-err { color: var(--log-err); }
+
+    /* Detail view cover */
+    .detail-hero { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+    .detail-cover { width: 132px; height: 132px; border-radius: 10px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border); flex-shrink: 0; }
+    .detail-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-actions { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 180px; }
+
+    /* Radar premier & Artist Discography (v1.5) */
+    .btn-radar {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--text);
+    }
+    .btn-radar:hover { background: var(--danger-hover); }
+    .radar-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); display: inline-block; flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(229, 72, 77, 0.25);
+    }
+    .radar-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+    }
+    .disco-inline-link {
+      margin-left: 4px; display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    }
+    .disco-inline-link:hover { border-color: var(--accent); background: var(--surface-3); }
+    .disco-head-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .disco-artist-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .disco-stats {
+      display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted);
+    }
+    .disco-stats strong { color: var(--text); }
+    .disco-filters {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    }
+    .filter-pills {
+      display: inline-flex; background: var(--recessed); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 2px; gap: 2px;
+    }
+    .filter-pill {
+      padding: 5px 9px; font-size: 11.5px; font-weight: 600; border-radius: 6px; color: var(--muted);
+    }
+    .filter-pill.active { background: var(--surface-3); color: var(--text); }
+    html[data-theme="light"] .filter-pill.active { background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .disco-list, .radar-list, .artist-picker-list {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .release-row {
+      display: flex; gap: 10px; align-items: center; padding: 8px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--recessed);
+    }
+    .release-thumb {
+      width: 50px; height: 50px; border-radius: 6px; object-fit: cover;
+      background: var(--surface-2); flex-shrink: 0; border: 1px solid var(--border);
+      display: grid; place-items: center; color: var(--muted); font-size: 11px;
+      overflow: hidden;
+    }
+    .release-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .release-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .release-title { font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .release-sub { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .release-badges { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-top: 2px; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      letter-spacing: 0.01em; white-space: nowrap;
+    }
+    .pill-owned { background: rgba(48, 164, 108, 0.16); color: var(--log-ok); border: 1px solid rgba(48, 164, 108, 0.35); }
+    .pill-missing { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .pill-upcoming { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+    .pill-recent { background: var(--demo-bg); color: var(--demo-text); border: 1px solid var(--demo-border); }
+    .release-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .radar-section-head {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em;
+      color: var(--muted); padding: 6px 2px 2px; border-bottom: 1px solid var(--alpha-border);
+    }
+    .artist-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--recessed);
+      cursor: pointer; text-align: left; width: 100%;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .artist-row:hover { border-color: var(--accent); background: var(--surface-2); }
+    .artist-row strong { font-size: 13.5px; color: var(--text); }
+    .artist-row span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .modal-body-tabs { display: flex; flex-direction: column; gap: 12px; }
+    .menu-action-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; padding: 9px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer;
+    }
+    .menu-action-row:hover { background: var(--surface-2); border-color: var(--card-hover-border); }
+    .menu-action-meta { font-size: 11.5px; color: var(--muted); font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Bottom Navigation Bar (v1.6) */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px max(8px, var(--safe-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .nav-btn {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 7px 4px; border-radius: 10px;
+      color: var(--muted); font-size: 11px; font-weight: 600;
+      transition: color 0.15s, background 0.15s;
+      min-height: 50px;
+    }
+    .nav-btn:hover { color: var(--text); background: var(--surface-2); }
+    .nav-btn.active { color: var(--accent); background: var(--danger-bg); }
+    .nav-btn svg { width: 21px; height: 21px; flex-shrink: 0; }
+    .nav-badge {
+      position: absolute; top: 4px; right: calc(50% - 22px);
+      min-width: 17px; height: 17px; padding: 0 4px; border-radius: 999px;
+      background: var(--accent); color: #fff; font-size: 10px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--bg);
+    }
+    .nav-pulse-dot {
+      position: absolute; top: 7px; right: calc(50% - 17px);
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent);
+      animation: navPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes navPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* Full-screen tab views (Dyskografie / Radar / Więcej) */
+    .tab-view { display: flex; flex-direction: column; gap: 12px; }
+    .view-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .view-head h1 { margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -0.02em; color: var(--text); }
+    .view-head-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .artist-row-thumb {
+      width: 44px; height: 44px; border-radius: 8px; overflow: hidden;
+      background: var(--surface-2); border: 1px solid var(--border);
+      display: grid; place-items: center; flex-shrink: 0; color: var(--muted);
+    }
+    .artist-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .artist-row-main { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .artist-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .artist-row-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .artist-row-text small { font-size: 11.5px; color: var(--muted); }
+    .back-btn-row { display: flex; align-items: center; gap: 8px; }
+    .more-panel { display: flex; flex-direction: column; gap: 12px; max-width: 680px; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: calc(84px + var(--safe-bottom)); left: 50%; transform: translateX(-50%);
+      z-index: 120; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none;
+    }
+    .toast {
+      background: var(--toast-bg); color: var(--toast-text); border: 1px solid var(--toast-border);
+      padding: 9px 14px; border-radius: 999px; font-size: 13px; box-shadow: var(--toast-shadow);
+    }
+
+    .note-box {
+      background: var(--recessed); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 10px 12px; font-size: 12px; color: var(--muted); line-height: 1.5;
+    }
+    .note-box strong { color: var(--text); }
+
+    @media (max-width: 600px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .brand-mark { width: 44px; height: 44px; }
+      .brand-title { font-size: 19px; }
+      .brand-sub { display: none; }
+      .btn-add-hero { padding: 10px 15px; font-size: 14px; }
+      .view-pills { margin-left: 0; width: 100%; justify-content: space-between; }
+      .view-pill { flex: 1; text-align: center; padding: 6px 4px; font-size: 11px; white-space: nowrap; }
+      .grid-list .list-fmt { display: none; }
+      .grid-list .cover-box { width: 44px; height: 44px; }
+      .grid-list .list-extra { font-size: 11.5px; }
+    }
+
+    /* ---------- Analog Theme (Płytoteka 0.9 default) ---------- */
+    html[data-theme="analog"] {
+      --bg: #181614;
+      --surface: #211e1b;
+      --surface-2: #2b2723;
+      --border: #3d3630;
+      --text: #f3ede2;
+      --muted: #b5aa99;
+      --subtle: #8c8070;
+      --accent: #c8643c;
+      --accent-hover: #d8744a;
+      --accent-contrast: #161210;
+      --card-hover-border: #c8643c;
+    }
+    html[data-theme="analog"] body {
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(243, 237, 226, 0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+    html[data-theme="analog"] .album-card,
+    html[data-theme="analog"] .list-row {
+      border-color: var(--border);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+    }
+    html[data-theme="analog"] .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    html[data-theme="analog"] .view-pill.active,
+    html[data-theme="analog"] .nav-btn.active {
+      color: #f3ede2;
+      border-color: var(--accent);
+    }
+    html[data-theme="analog"] .album-meta,
+    html[data-theme="analog"] .list-fmt {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.01em;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <!-- Minimalist sleeve + vinyl peeking out -->
+          <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+            <circle cx="26.8" cy="20" r="9.8" fill="#202026" stroke="#858596" stroke-width="1.2"/>
+            <circle cx="26.8" cy="20" r="7.1" stroke="#4d4d5c" stroke-width="0.9"/>
+            <circle cx="26.8" cy="20" r="3.2" fill="#e5484d"/>
+            <circle cx="26.8" cy="20" r="0.9" fill="#0c0c0e"/>
+            <rect x="3.5" y="9" width="22" height="22" rx="2.8" fill="#f2f2f5"/>
+            <rect x="6.7" y="12.2" width="15.6" height="15.6" rx="1.4" fill="#16161b"/>
+            <circle cx="14.5" cy="18.4" r="2.15" fill="#e5484d"/>
+            <rect x="10.1" y="23.2" width="8.8" height="1.4" rx="0.7" fill="#dcdce6"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Płytoteka</div>
+          <span class="brand-sub" id="sync-status">Baza lokalna (offline)</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions" style="display:flex; align-items:center; gap:8px;">
+        <button class="btn btn-add-hero" id="btn-random-album" type="button" title="Losuj płytę z całej kolekcji" aria-label="Losuj płytę z całej kolekcji" style="padding:10px; min-width:42px; display:inline-flex; align-items:center; justify-content:center;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" ry="4"/>
+            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+        <button class="btn btn-primary btn-add-hero" id="btn-add" type="button">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          <span>Dodaj</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: Kolekcja -->
+    <section id="view-collection" class="tab-view">
+      <div class="utility-strip" id="utility-strip">
+        <button class="btn btn-sm hidden" id="btn-install" type="button">Zainstaluj</button>
+        <button class="btn btn-sm btn-radar hidden" id="btn-radar-strip" type="button">
+          <span class="radar-dot" aria-hidden="true"></span>
+          <span id="radar-strip-label">Radar premier</span>
+          <span class="radar-count hidden" id="radar-strip-count">0</span>
+        </button>
+        <button class="btn btn-sm hidden" id="btn-backfill" type="button">Uzupełnij okładki (<span id="missing-count">0</span>)</button>
+      </div>
+
+      <section class="controls" style="margin-bottom:2px;">
+        <div class="search-row">
+          <div class="search-wrap">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+            </svg>
+            <input class="input" id="search-input" type="search" placeholder="Szukaj wykonawcy, tytułu, kodu kreskowego, gatunku..." />
+          </div>
+        </div>
+        <div class="filters-row">
+          <select class="select" id="filter-format">
+            <option value="">Wszystkie nośniki</option>
+            <option value="Winyl">Winyl</option>
+            <option value="CD">CD</option>
+            <option value="Kaseta">Kaseta</option>
+            <option value="Inne">Inne</option>
+          </select>
+
+          <select class="select" id="sort-by">
+            <option value="newest">Najnowsze</option>
+            <option value="artist">Wykonawca A–Z</option>
+            <option value="title">Tytuł A–Z</option>
+            <option value="year_desc">Data wydania ↓</option>
+            <option value="year_asc">Data wydania ↑</option>
+          </select>
+
+          <div class="list-sort-badge hidden" id="list-sort-indicator" title="Zmień w Więcej">
+            Lista A–Z: <strong id="list-sort-label">Zespołami</strong>
+          </div>
+
+          <div class="view-pills" role="group" aria-label="Widok kolekcji">
+            <button class="view-pill active" data-view="standard">Standard</button>
+            <button class="view-pill" data-view="covers">Okładki</button>
+            <button class="view-pill" data-view="coverflow">Cover Flow</button>
+            <button class="view-pill" data-view="list">Lista</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="stats-strip" id="stats-strip" style="margin-bottom:0;"></div>
+      <div id="albums-container" class="grid grid-standard"></div>
+    </section>
+
+    <!-- TAB 2: Dyskografie wykonawców (v1.6) -->
+    <section id="view-discographies" class="tab-view hidden">
+      <div id="disco-list-pane" class="tab-view">
+        <div class="view-head">
+          <div>
+            <h1>Dyskografie</h1>
+            <div class="view-head-sub" id="disco-overview-sub">Wybierz wykonawcę, aby sprawdzić brakujące płyty</div>
+          </div>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+          <input class="input" id="artist-picker-search" type="search" placeholder="Filtruj wykonawców z kolekcji..." />
+        </div>
+        <div id="artist-picker-list" class="artist-picker-list"></div>
+      </div>
+
+      <div id="disco-detail-pane" class="tab-view hidden">
+        <div class="back-btn-row">
+          <button type="button" class="btn btn-sm" id="btn-disco-back">← Wszyscy wykonawcy</button>
+        </div>
+        <div id="tab-disco-root" class="tab-view"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Radar premier (v1.6 — in-app only, no OS push notifications) -->
+    <section id="view-radar" class="tab-view hidden">
+      <div class="view-head">
+        <div>
+          <h1>Radar premier</h1>
+          <div class="view-head-sub" id="radar-last-checked">Powiadomienia tylko wewnątrz aplikacji</div>
+        </div>
+      </div>
+
+      <div class="note-box" id="radar-status-note">
+        Radar sprawdza wykonawców z Twojej kolekcji w katalogach <strong>iTunes</strong> oraz <strong>Discogs</strong> (jeśli podano token w <em>Więcej</em>) pod kątem zapowiedzianych oraz świeżych płyt, których jeszcze nie masz. Nie wysyła wyskakujących powiadomień w telefonie.
+      </div>
+
+      <div id="radar-progress-wrap" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+        <div id="radar-progress-text" style="font-size:12px; color:var(--muted);"></div>
+        <div class="progress-bar"><div class="progress-fill" id="radar-bar"></div></div>
+      </div>
+
+      <div class="settings-group" style="background:var(--surface);">
+        <div class="field-grid" style="align-items:center;">
+          <label class="checkbox-row">
+            <input type="checkbox" id="radar-autocheck" checked />
+            <span>Sprawdzaj przy starcie (raz na 24 h)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="radar-studio-only" checked />
+            <span>Tylko albumy studyjne</span>
+          </label>
+        </div>
+
+        <div class="field-grid" style="align-items:end;">
+          <div class="field">
+            <label for="radar-window">Pokazuj premiery</label>
+            <select class="select" id="radar-window">
+              <option value="0">Tylko zapowiedziane</option>
+              <option value="6">Zapowiedziane + ostatnie 6 mies.</option>
+              <option value="12" selected>Zapowiedziane + ostatnie 12 mies.</option>
+              <option value="24">Zapowiedziane + ostatnie 24 mies.</option>
+            </select>
+          </div>
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button class="btn btn-sm hidden" id="btn-radar-restore" type="button">Pokaż ukryte (<span id="radar-dismissed-count">0</span>)</button>
+            <button class="btn btn-sm" id="btn-radar-stop" type="button" disabled>Zatrzymaj</button>
+            <button class="btn btn-primary btn-sm" id="btn-radar-scan" type="button">Sprawdź teraz</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="radar-diag" class="diag-line hidden"></div>
+      <div id="radar-results" class="radar-list"></div>
+    </section>
+
+    <!-- TAB 4: Więcej (ustawienia i kopie zapasowe) -->
+    <section id="view-more" class="tab-view hidden">
+      <div class="more-panel">
+        <div class="view-head">
+          <div>
+            <h1>Ustawienia i narzędzia</h1>
+            <div class="view-head-sub">Kopie zapasowe, motyw i katalog Discogs</div>
+          </div>
+        </div>
+
+        <div id="menu-stats" class="note-box"></div>
+
+        <div class="settings-group">
+          <h3>Tło aplikacji (motyw)</h3>
+          <div class="segmented" role="group" aria-label="Tło aplikacji">
+            <button type="button" class="seg-btn active" data-theme-choice="dark">Ciemne</button>
+            <button type="button" class="seg-btn" data-theme-choice="light">Białe</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Sortowanie w widoku „Lista” (alfabetycznie A–Z)</h3>
+          <div class="segmented" role="group" aria-label="Tryb sortowania listy">
+            <button type="button" class="seg-btn active" data-list-sort="artist">Zespołami (wykonawca)</button>
+            <button type="button" class="seg-btn" data-list-sort="title">Tytułami (album)</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Kopie zapasowe i import</h3>
+          <div style="margin-bottom:14px;">
+            <div class="field-label">Motyw aplikacji</div>
+            <div class="view-pills" role="group" aria-label="Wybór motywu" style="margin-left:0; width:100%; justify-content:space-between;">
+              <button type="button" class="view-pill" data-theme-opt="analog" style="flex:1; text-align:center;">Analogowy</button>
+              <button type="button" class="view-pill" data-theme-opt="dark" style="flex:1; text-align:center;">Czarny</button>
+              <button type="button" class="view-pill" data-theme-opt="light" style="flex:1; text-align:center;">Biały</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn" id="btn-export-json" type="button">Eksport JSON</button>
+            <button class="btn" id="btn-export-csv" type="button">Eksport CSV</button>
+            <button class="btn" id="btn-copy-json" type="button">Kopiuj JSON</button>
+            <button class="btn" id="btn-copy-csv" type="button">Kopiuj CSV</button>
+            <label class="btn" style="cursor:pointer;">
+              Import JSON / CSV
+              <input type="file" id="import-file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+            </label>
+            <button class="btn btn-danger" id="btn-clear-demo" type="button">Usuń przykładowe</button>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="field-label" for="backup-paste-area">Kopia tekstowa (wklej JSON lub CSV do importu)</label>
+            <textarea id="backup-paste-area" class="input" rows="3" placeholder="Wklej tu skopiowany JSON lub CSV kolekcji..." style="font-family:monospace; font-size:11.5px; resize:vertical;"></textarea>
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <button class="btn btn-sm btn-primary" id="btn-import-pasted" type="button">Importuj wklejony tekst</button>
+              <button class="btn btn-sm" id="btn-clear-paste" type="button">Wyczyść pole</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btn-saf-save-json" type="button">Zapisz jako… (JSON / SAF)</button>
+              <button class="btn btn-sm" id="btn-saf-save-csv" type="button">Zapisz jako… (CSV / SAF)</button>
+              <button class="btn btn-sm" id="btn-saf-open" type="button">Wczytaj z pliku (SAF)</button>
+            </div>
+          </div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="import-autofetch" checked />
+            <span>Po imporcie automatycznie pobierz brakujące okładki</span>
+          </label>
+        </div>
+
+        <div class="settings-group">
+          <h3>Katalog Discogs (opcjonalny)</h3>
+          <div class="field">
+            <label for="cfg-discogs-token">Token Discogs (mocno poprawia wyszukiwanie polskich wydań i winyli po kodzie kreskowym)</label>
+            <input class="input" id="cfg-discogs-token" type="password" autocomplete="off" placeholder="Token z discogs.com/settings/developers" />
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" id="btn-save-settings" type="button">Zapisz token</button>
+            <button class="btn btn-sm" id="btn-clear-keys" type="button">Wyczyść token</button>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <strong>Płytoteka 0.9</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Bar (v1.6) -->
+  <nav class="bottom-nav" aria-label="Nawigacja główna">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-nav-tab="collection" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span>Kolekcja</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav-tab="discographies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="2.6"/>
+          <path d="M12 3a9 9 0 0 1 6.36 2.64"/>
+        </svg>
+        <span>Dyskografie</span>
+      </button>
+      <button type="button" class="nav-btn" data-nav-tab="radar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/>
+          <circle cx="12" cy="12" r="5"/>
+          <path d="M12 12l4.8-4.8"/>
+          <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span>Radar</span>
+        <span class="nav-badge hidden" id="nav-radar-badge">0</span>
+        <span class="nav-pulse-dot hidden" id="nav-radar-dot"></span>
+      </button>
+      <button type="button" class="nav-btn" data-nav-tab="more">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+          <circle cx="8" cy="6" r="2" fill="var(--bg)"/>
+          <circle cx="16" cy="12" r="2" fill="var(--bg)"/>
+          <circle cx="10" cy="18" r="2" fill="var(--bg)"/>
+        </svg>
+        <span>Więcej</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Floating Add Button (+) shown while scrolling down -->
+  <button class="fab" id="fab-add" type="button" aria-label="Dodaj płytę" title="Dodaj płytę">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+      <path d="M12 5v14M5 12h14"/>
+    </svg>
+  </button>
+
+  <!-- Add Modal (v1.7.1: Kod & Wyszukaj) -->
+  <div class="modal-backdrop hidden" id="modal-add">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+      <div class="modal-head">
+        <h2 id="add-modal-title">Dodaj płytę</h2>
+        <button class="btn btn-ghost btn-sm" data-close="modal-add">Zamknij</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs">
+          <button class="tab active" data-add-tab="barcode">Kod</button>
+          <button class="tab" data-add-tab="search">Wyszukaj</button>
+        </div>
+
+        <!-- Tab: Barcode -->
+        <div id="tab-barcode">
+          <div id="scanner-reader" title="Dotknij podglądu, aby doostrzyć"></div>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="btn-start-scan">Uruchom aparat</button>
+            <button class="btn btn-sm hidden" id="btn-torch-scan" type="button">Latarka: wył.</button>
+            <button class="btn btn-sm hidden" id="btn-stop-scan">Zatrzymaj</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px;">
+            <input class="input" id="barcode-manual" placeholder="Lub wpisz kod EAN / UPC (np. 5099902987620)" inputmode="numeric" />
+            <button class="btn btn-primary" id="btn-lookup-barcode">Szukaj</button>
+          </div>
+          <div class="note-box" style="margin-top:10px;">
+            Szukam w <strong>iTunes Lookup</strong> oraz <strong>Discogs</strong> (dodaj darmowy token w <em>Więcej</em>, aby najlepiej rozpoznawać polskie wydania i winyle po kodzie EAN/UPC).
+          </div>
+          <div id="barcode-diag" class="diag-line hidden"></div>
+          <div class="result-list" id="barcode-results" style="margin-top:10px;"></div>
+        </div>
+
+        <!-- Tab: Search -->
+        <div id="tab-search" class="hidden">
+          <div style="display:flex; gap:8px;">
+            <input class="input" id="catalog-query" placeholder="Wykonawca i tytuł (np. Daft Punk Discovery)" />
+            <button class="btn btn-primary" id="btn-catalog-search">Szukaj</button>
+          </div>
+          <div class="result-list" id="catalog-results" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail / Edit Modal (v1.7.1: Szczegóły | Dyskografia wykonawcy) -->
+  <div class="modal-backdrop hidden" id="modal-detail">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+      <div class="modal-head">
+        <div style="min-width:0;">
+          <h2 id="detail-modal-title">Szczegóły wydania</h2>
+          <div id="detail-modal-sub" style="font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" data-close="modal-detail">Zamknij</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs" role="tablist" aria-label="Zakładki albumu">
+          <button type="button" class="tab active" data-detail-tab="info" role="tab">Szczegóły</button>
+          <button type="button" class="tab" data-detail-tab="disco" role="tab">Dyskografia</button>
+        </div>
+
+        <div id="detail-pane-info" class="modal-body-tabs">
+          <div class="detail-hero">
+            <div class="detail-cover" id="d-cover-preview"></div>
+            <div class="detail-actions">
+              <button class="btn btn-primary btn-sm" id="btn-find-candidates" type="button">Szukaj okładki w sieci</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
+                Zdjęcie / plik okładki
+                <input type="file" id="d-cover-file" accept="image/*" capture="environment" class="hidden" />
+              </label>
+              <button class="btn btn-sm" id="btn-clear-cover" type="button">Usuń okładkę</button>
+            </div>
+          </div>
+          <div id="d-candidates-wrap" class="hidden">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">Kliknij okładkę, aby ją ustawić:</div>
+            <div class="candidates-grid" id="d-candidates"></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="d-artist">Wykonawca</label><input class="input" id="d-artist" /></div>
+            <div class="field"><label for="d-title">Tytuł</label><input class="input" id="d-title" /></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="d-release-date">Data wydania (np. 1997-05-21 lub 1997)</label><input class="input" id="d-release-date" type="text" placeholder="RRRR-MM-DD / DD.MM.RRRR / RRRR" /></div>
+            <div class="field">
+              <label for="d-format">Nośnik</label>
+              <select class="select" id="d-format">
+                <option value="Winyl">Winyl</option><option value="CD">CD</option><option value="Kaseta">Kaseta</option><option value="Inne">Inne</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="d-genre">Gatunek</label><input class="input" id="d-genre" /></div>
+            <div class="field"><label for="d-label">Wytwórnia</label><input class="input" id="d-label" /></div>
+          </div>
+          <div class="field-grid">
+            <div class="field"><label for="d-barcode">Kod kreskowy</label><input class="input" id="d-barcode" /></div>
+            <div class="field">
+              <label for="d-status">Status</label>
+              <select class="select" id="d-status">
+                <option value="W kolekcji">W kolekcji</option><option value="Lista życzeń">Lista życzeń</option><option value="Pożyczona">Pożyczona</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><label for="d-cover">Link do okładki</label><input class="input" id="d-cover" placeholder="https://..." /></div>
+          <div class="field"><label for="d-notes">Notatki</label><textarea class="textarea" id="d-notes"></textarea></div>
+        </div>
+
+        <div id="detail-pane-disco" class="modal-body-tabs hidden">
+          <div id="detail-disco-root"></div>
+        </div>
+      </div>
+      <div class="modal-foot" id="detail-modal-foot" style="justify-content:space-between;">
+        <button class="btn btn-danger btn-sm" id="btn-delete-album" type="button">Usuń płytę</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" data-close="modal-detail" type="button">Anuluj</button>
+          <button class="btn btn-primary btn-sm" id="btn-save-detail" type="button">Zapisz zmiany</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backfill Modal -->
+  <div class="modal-backdrop hidden" id="modal-backfill">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>Uzupełnianie brakujących okładek</h2>
+        <button class="btn btn-ghost btn-sm" id="btn-close-backfill">Zamknij</button>
+      </div>
+      <div class="modal-body">
+        <div id="backfill-summary" style="font-size:13px; color:var(--muted);"></div>
+        <div class="progress-bar"><div class="progress-fill" id="backfill-bar"></div></div>
+        <div class="log-box" id="backfill-log"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-sm" id="btn-backfill-stop" disabled>Zatrzymaj</button>
+        <button class="btn btn-primary btn-sm" id="btn-backfill-start">Rozpocznij pobieranie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup / Copy Modal (fallback for Android WebView) -->
+  <div class="modal-backdrop hidden" id="modal-backup">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+      <div class="modal-head">
+        <h2 id="backup-modal-title">Kopia zapasowa</h2>
+        <button class="btn btn-ghost btn-sm" data-close="modal-backup">Zamknij</button>
+      </div>
+      <div class="modal-body">
+        <div class="note-box" id="backup-note">
+          W aplikacji Android bezpośrednie pobieranie plików czasem jest blokowane przez WebView. Możesz skopiować całą kopię poniżej (i zapisać np. w notatkach albo na Dysku) lub spróbować pobrać plik.
+        </div>
+        <textarea class="textarea" id="backup-text" readonly style="min-height:200px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11px;"></textarea>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn btn-sm" id="btn-backup-download" type="button">Spróbuj pobrać plik</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" id="btn-backup-copy" type="button">Kopiuj do schowka</button>
+          <button class="btn btn-sm" data-close="modal-backup" type="button">Zamknij</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <div class="modal-backdrop hidden" id="modal-dice" role="dialog" aria-modal="true" aria-label="Losowanie płyty">
+    <div class="modal" style="max-width:360px; text-align:center;">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title">Losowanie z kolekcji</h2>
+          <p class="modal-sub" id="dice-status">Kręcę okładkami...</p>
+        </div>
+        <button class="btn-icon" id="close-dice" type="button" aria-label="Zamknij">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div id="dice-cover-box" style="width:200px; height:200px; border-radius:12px; overflow:hidden; border:1px solid var(--border); background:var(--surface-2); display:flex; align-items:center; justify-content:center; transition:transform 180ms ease;">
+          <img id="dice-cover-img" src="" alt="" style="width:100%; height:100%; object-fit:cover; display:none;" />
+          <div id="dice-cover-ph" class="cover-placeholder" style="display:flex;"><span>Losuję...</span></div>
+        </div>
+        <div>
+          <div id="dice-title" style="font-size:16px; font-weight:700; color:var(--text);"></div>
+          <div id="dice-artist" style="font-size:13.5px; color:var(--muted);"></div>
+          <div id="dice-edition" style="font-size:12px; color:var(--subtle); margin-top:3px;"></div>
+        </div>
+        <div style="display:flex; gap:8px; width:100%; justify-content:center; margin-top:4px;">
+          <button class="btn" id="btn-dice-reroll" type="button">Losuj jeszcze raz</button>
+          <button class="btn btn-primary" id="btn-dice-open" type="button">Otwórz</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ---------- Helpers ----------
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safeImg = (url) => {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (/^https?:\/\//i.test(trimmed) || /^data:image\/(png|jpeg|jpg|webp|svg\+xml|gif);base64,/i.test(trimmed)) {
+        return trimmed;
+      }
+      return '';
+    };
+    const uid = () => 'alb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const normKey = (a) => `${(a.artist||'').trim().toLowerCase()}|${(a.title||'').trim().toLowerCase()}|${(a.barcode||'').trim()}`;
+
+    function normalizeReleaseDate(raw) {
+      const s = String(raw ?? '').trim();
+      if (!s) return '';
+      // ISO datetime or YYYY-MM-DD
+      let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (m) {
+        const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+        if (y >= 1900 && y <= 2099 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${m[1]}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+      // Polish DD.MM.YYYY or DD-MM-YYYY or DD/MM/YYYY
+      m = s.match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
+      if (m) {
+        const d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+        if (y >= 1900 && y <= 2099 && mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+          return `${m[3]}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+      }
+      // YYYY-MM or MM.YYYY
+      m = s.match(/^(\d{4})[.\-/](\d{1,2})$/);
+      if (m) {
+        const y = Number(m[1]), mo = Number(m[2]);
+        if (y >= 1900 && y <= 2099 && mo >= 1 && mo <= 12) {
+          return `${m[1]}-${String(mo).padStart(2, '0')}`;
+        }
+      }
+      m = s.match(/^(\d{1,2})[.\-/](\d{4})$/);
+      if (m) {
+        const mo = Number(m[1]), y = Number(m[2]);
+        if (y >= 1900 && y <= 2099 && mo >= 1 && mo <= 12) {
+          return `${m[2]}-${String(mo).padStart(2, '0')}`;
+        }
+      }
+      // YYYY only
+      m = s.match(/\b(19\d{2}|20\d{2})\b/);
+      if (m) return m[1];
+      return '';
+    }
+
+    function extractYear(releaseDateStr, fallbackYear = '') {
+      const norm = normalizeReleaseDate(releaseDateStr);
+      if (norm) return parseInt(norm.slice(0, 4), 10) || '';
+      const fy = parseInt(String(fallbackYear ?? '').trim(), 10);
+      return (fy >= 1900 && fy <= 2099) ? fy : '';
+    }
+
+    function formatReleaseDate(album) {
+      const norm = normalizeReleaseDate(album?.releaseDate || album?.year || '');
+      if (!norm) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(norm)) {
+        const [y, mo, d] = norm.split('-');
+        return `${d}.${mo}.${y}`;
+      }
+      if (/^\d{4}-\d{2}$/.test(norm)) {
+        const [y, mo] = norm.split('-');
+        return `${mo}.${y}`;
+      }
+      return norm;
+    }
+
+    function releaseDateSortValue(album, missingVal) {
+      const norm = normalizeReleaseDate(album?.releaseDate || album?.year || '');
+      if (!norm) return missingVal;
+      const parts = norm.split('-');
+      const y = Number(parts[0]) || 0;
+      const mo = parts[1] ? Number(parts[1]) : 0;
+      const d = parts[2] ? Number(parts[2]) : 0;
+      return y * 10000 + mo * 100 + d;
+    }
+
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function normalizeArtistName(name) {
+      return String(name ?? '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/&/g, ' and ')
+        .replace(/^the\s+/i, '')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normalizeAlbumTitle(title) {
+      let s = String(title ?? '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      // Strip trailing - Single / - EP
+      s = s.replace(/\s*[-–—]\s*(single|ep)\s*$/i, '');
+      // Strip parenthetical/bracketed edition labels (keeping meaningful ones like "Part 2" / "Vol. 2")
+      s = s.replace(/\s*[\(\[]\s*([^\)\]]*?)\s*[\)\]]/g, (full, inner) => {
+        if (/\b(remaster|remastered|deluxe|expanded|special|anniversary|bonus|edition|reissue|mono|stereo|explicit|clean|collector|limited|super deluxe|legacy|international|digital|standard|imported|original recording|versions?|tracks?|mix|mixes)\b/i.test(inner)) {
+          return '';
+        }
+        return full;
+      });
+      s = s.replace(/\s*[-–—:]\s*(remaster(ed)?|\d+th anniversary|deluxe|expanded|special|bonus|reissue).*$/i, '');
+      s = s.replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      return s;
+    }
+
+    function releaseKey(artist, title) {
+      return `${normalizeArtistName(artist)}|${normalizeAlbumTitle(title)}`;
+    }
+
+    function isNonStudioRelease(title, secondaryTypes = [], trackCount = 0) {
+      const badSec = ['live', 'compilation', 'remix', 'dj-mix', 'mixtape/street', 'soundtrack', 'spokenword', 'interview', 'audio drama', 'demo'];
+      if (Array.isArray(secondaryTypes) && secondaryTypes.some((t) => badSec.includes(String(t).toLowerCase()))) {
+        return true;
+      }
+      if (Number(trackCount) > 0 && Number(trackCount) <= 3) return true;
+      const t = String(title || '').toLowerCase();
+      if (/\s[-–—]\s*(single|ep)\s*$/i.test(t)) return true;
+      if (/\b(live at|live in|live on|live from|unplugged|mtv unplugged|greatest hits|best of|the very best|essential|anthology|ultimate collection|the collection|gold collection|bbc sessions|peel sessions|soundtrack|original motion picture|motion picture soundtrack|bootleg|karaoke|tribute|instrumentals|instrumental version|remixes|the remixes|rarities|b-sides|demo tapes|demos|box set)\b/i.test(t)) {
+        return true;
+      }
+      if (/[\(\[]\s*live\s*[\)\]]/i.test(t) || /\s[-–—]\s*live\s*$/i.test(t)) return true;
+      return false;
+    }
+
+    function isEditionReissueTitle(title) {
+      const t = String(title || '').toLowerCase();
+      return /\b(remaster|remastered|anniversary edition|deluxe edition|super deluxe|expanded edition|reissue|special edition|collector'?s edition|mono edition|stereo mix|box set|\d+th anniversary|\d+st anniversary|\d+nd anniversary|\d+rd anniversary)\b/i.test(t);
+    }
+
+    function isFutureReleaseDate(releaseDateRaw) {
+      const norm = normalizeReleaseDate(releaseDateRaw);
+      if (!norm) return false;
+      const today = todayIso();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(norm)) return norm > today;
+      if (/^\d{4}-\d{2}$/.test(norm)) return norm > today.slice(0, 7);
+      if (/^\d{4}$/.test(norm)) return Number(norm) > Number(today.slice(0, 4));
+      return false;
+    }
+
+    function isRecentWithinMonths(releaseDateRaw, months) {
+      const m = Number(months);
+      if (!m || m <= 0) return false;
+      const norm = normalizeReleaseDate(releaseDateRaw);
+      if (!norm || isFutureReleaseDate(norm)) return false;
+      const now = new Date();
+      const cutoff = new Date(now.getFullYear(), now.getMonth() - m, now.getDate());
+      let d = null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(norm)) {
+        const [y, mo, day] = norm.split('-').map(Number);
+        d = new Date(y, mo - 1, day);
+      } else if (/^\d{4}-\d{2}$/.test(norm)) {
+        const [y, mo] = norm.split('-').map(Number);
+        d = new Date(y, mo - 1, 1);
+      } else if (/^\d{4}$/.test(norm)) {
+        // Year-only match: only treat as recent if within cutoff year
+        return Number(norm) >= cutoff.getFullYear() && Number(norm) <= now.getFullYear() && m >= 12;
+      }
+      if (!d || isNaN(d.getTime())) return false;
+      return d >= cutoff && d <= now;
+    }
+
+    function formatDaysDelta(releaseDateRaw) {
+      const norm = normalizeReleaseDate(releaseDateRaw);
+      if (!norm) return '';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(norm)) {
+        const [y, mo, day] = norm.split('-').map(Number);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const target = new Date(y, mo - 1, day);
+        const diff = Math.round((target - today) / 86400000);
+        if (diff === 0) return 'dziś!';
+        if (diff === 1) return 'jutro';
+        if (diff > 1) return `za ${diff} dni`;
+        if (diff === -1) return 'wczoraj';
+        if (diff >= -30) return `${Math.abs(diff)} dni temu`;
+        return '';
+      }
+      if (/^\d{4}-\d{2}$/.test(norm) && isFutureReleaseDate(norm)) return 'wkrótce';
+      if (/^\d{4}$/.test(norm) && isFutureReleaseDate(norm)) return `planowane ${norm}`;
+      return '';
+    }
+
+    function earliestDate(a, b) {
+      const na = normalizeReleaseDate(a);
+      const nb = normalizeReleaseDate(b);
+      if (!na) return nb;
+      if (!nb) return na;
+      const sa = releaseDateSortValue({ releaseDate: na }, 99999999);
+      const sb = releaseDateSortValue({ releaseDate: nb }, 99999999);
+      // If same year & one is more precise (YYYY-MM-DD vs YYYY), keep the more precise one
+      if (na.slice(0, 4) === nb.slice(0, 4)) {
+        if (na.length !== nb.length) return na.length > nb.length ? na : nb;
+      }
+      return sa <= sb ? na : nb;
+    }
+
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      $('toast-wrap').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
+    }
+
+    function svgCover(bg1, bg2, accent, title, artist) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
+        <rect width="400" height="400" fill="url(#g)"/>
+        <circle cx="200" cy="185" r="105" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
+        <circle cx="200" cy="185" r="68" fill="${accent}" fill-opacity="0.18"/>
+        <circle cx="200" cy="185" r="14" fill="${accent}"/>
+        <text x="200" y="330" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="700">${esc(title)}</text>
+        <text x="200" y="358" text-anchor="middle" fill="#c8c8d4" font-family="sans-serif" font-size="14">${esc(artist)}</text>
+      </svg>`;
+      return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+    }
+
+    const DEMO_ALBUMS = [
+      {
+        id: 'demo_1', artist: 'Radiohead', title: 'OK Computer', year: 1997, releaseDate: '1997', format: 'CD',
+        genre: 'Alternative Rock', status: 'W kolekcji', barcode: '0724385522925', label: 'Parlophone',
+        notes: 'Przykładowe wydanie (możesz usunąć w menu Więcej).',
+        coverUrl: svgCover('#1d2c3b', '#0f1620', '#79b8ff', 'OK COMPUTER', 'RADIOHEAD'), isDemo: true, createdAt: 1006
+      },
+      {
+        id: 'demo_2', artist: 'Miles Davis', title: 'Kind of Blue', year: 1959, releaseDate: '1959', format: 'Winyl',
+        genre: 'Jazz', status: 'W kolekcji', barcode: '0886973355213', label: 'Columbia',
+        notes: 'Przykładowe wydanie.',
+        coverUrl: svgCover('#132440', '#0a101d', '#5c9ce6', 'KIND OF BLUE', 'MILES DAVIS'), isDemo: true, createdAt: 1005
+      },
+      {
+        id: 'demo_3', artist: 'Pink Floyd', title: 'The Dark Side of the Moon', year: 1973, releaseDate: '1973', format: 'Winyl',
+        genre: 'Progressive Rock', status: 'W kolekcji', barcode: '5099902987620', label: 'Harvest',
+        notes: 'Celowo bez okładki — kliknij „Uzupełnij okładki”, aby przetestować pobieranie.',
+        coverUrl: '', isDemo: true, createdAt: 1004
+      },
+      {
+        id: 'demo_4', artist: 'Daft Punk', title: 'Random Access Memories', year: 2013, releaseDate: '2013', format: 'CD',
+        genre: 'Electronic', status: 'W kolekcji', barcode: '0888837168625', label: 'Columbia',
+        notes: 'Celowo bez okładki — test automatycznego pobierania.',
+        coverUrl: '', isDemo: true, createdAt: 1003
+      },
+      {
+        id: 'demo_5', artist: 'Joy Division', title: 'Unknown Pleasures', year: 1979, releaseDate: '1979', format: 'Winyl',
+        genre: 'Post-Punk', status: 'W kolekcji', barcode: '', label: 'Factory',
+        notes: 'Przykładowe wydanie.',
+        coverUrl: svgCover('#18181b', '#09090b', '#e4e4e7', 'UNKNOWN PLEASURES', 'JOY DIVISION'), isDemo: true, createdAt: 1002
+      },
+      {
+        id: 'demo_6', artist: 'Portishead', title: 'Dummy', year: 1994, releaseDate: '1994', format: 'Winyl',
+        genre: 'Trip Hop', status: 'W kolekcji', barcode: '', label: 'Go! Discs',
+        notes: 'Przykładowe wydanie.',
+        coverUrl: svgCover('#1b263b', '#0d1b2a', '#98c1d9', 'DUMMY', 'PORTISHEAD'), isDemo: true, createdAt: 1001
+      }
+    ];
+
+    // ---------- Local DB (IndexedDB with localStorage fallback) ----------
+    const DB_NAME = 'plytoteka_db';
+    const STORE = 'albums';
+    let idb = null;
+    let useLS = false;
+    const LS_KEY = 'plytoteka_albums_v1';
+    const SEED_KEY = 'plytoteka_seeded_v1';
+
+    function openDB() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) { useLS = true; return resolve(null); }
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE)) {
+              db.createObjectStore(STORE, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => { idb = req.result; resolve(idb); };
+          req.onerror = () => { useLS = true; resolve(null); };
+        } catch {
+          useLS = true;
+          resolve(null);
+        }
+      });
+    }
+
+    async function dbGetAll() {
+      if (useLS || !idb) {
+        try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch { return []; }
+      }
+      return new Promise((resolve) => {
+        const tx = idb.transaction(STORE, 'readonly');
+        const req = tx.objectStore(STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function dbPut(item) {
+      if (useLS || !idb) {
+        const all = await dbGetAll();
+        const idx = all.findIndex((x) => x.id === item.id);
+        if (idx >= 0) all[idx] = item; else all.push(item);
+        try { localStorage.setItem(LS_KEY, JSON.stringify(all)); } catch { toast('Brak miejsca w pamięci przeglądarki'); }
+        return;
+      }
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function dbDelete(id) {
+      if (useLS || !idb) {
+        const all = (await dbGetAll()).filter((x) => x.id !== id);
+        localStorage.setItem(LS_KEY, JSON.stringify(all));
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = idb.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
+    // ---------- App State ----------
+    const ALLOWED_VIEWS = ['standard', 'compact', 'covers', 'coverflow', 'list'];
+    let storedView = localStorage.getItem('plytoteka_view') || 'standard';
+    if (!ALLOWED_VIEWS.includes(storedView)) storedView = 'standard';
+
+    const THEME_KEY = 'plytoteka_theme_v1';
+    const ALLOWED_THEMES = ['analog', 'dark', 'light'];
+    let storedTheme = localStorage.getItem(THEME_KEY) || 'analog';
+    let currentTheme = ALLOWED_THEMES.includes(storedTheme) ? storedTheme : 'analog';
+
+    const LIST_SORT_KEY = 'plytoteka_list_sort_v1';
+    let listSortMode = localStorage.getItem(LIST_SORT_KEY) === 'title' ? 'title' : 'artist';
+
+    function applyTheme(theme) {
+      const next = ALLOWED_THEMES.includes(theme) ? theme : 'analog';
+      currentTheme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch {}
+      document.documentElement.setAttribute('data-theme', next);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) {
+        meta.setAttribute('content', next === 'light' ? '#ffffff' : (next === 'dark' ? '#0c0c0e' : '#181614'));
+      }
+      document.querySelectorAll('[data-theme-opt]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.themeOpt === next);
+      });
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        document.documentElement.style.colorScheme = 'dark';
+      }
+      const metaTheme = $('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', currentTheme === 'light' ? '#ffffff' : '#0c0c0e');
+      document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.themeChoice === currentTheme);
+      });
+    }
+
+    let albums = [];
+    let currentView = storedView;
+    let fetchingIds = new Set();
+    let activeDetailId = null;
+    let backfillStop = false;
+    let backfillRunning = false;
+    let html5Qr = null;
+    let scannerLibPromise = null;
+    let deferredInstallPrompt = null;
+    const CFG_KEY = 'plytoteka_api_cfg_v1';
+    const RADAR_KEY = 'plytoteka_radar_v1';
+    const DISCO_TTL_MS = 1000 * 60 * 60 * 12; // 12h in-memory discography cache
+    const RADAR_INTERVAL_MS = 1000 * 60 * 60 * 24; // 24h auto-check interval
+
+    const discoCache = new Map(); // normalizedArtist -> { ts, items, diag, hadError }
+    let detailTab = 'info';
+    let currentDetailDiscoArtist = '';
+    let activeTab = 'collection'; // 'collection' | 'discographies' | 'radar' | 'more'
+    let activeDiscoArtist = '';
+    let radarRunning = false;
+    let radarStop = false;
+
+    function loadRadarState() {
+      const defaults = {
+        lastChecked: 0,
+        autoCheck: true,
+        studioOnly: true,
+        recentMonths: 12,
+        items: [],
+        dismissedIds: []
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem(RADAR_KEY) || '{}') || {};
+        return {
+          lastChecked: Number(raw.lastChecked) || 0,
+          autoCheck: raw.autoCheck !== false,
+          studioOnly: raw.studioOnly !== false,
+          recentMonths: [0, 6, 12, 24].includes(Number(raw.recentMonths)) ? Number(raw.recentMonths) : 12,
+          items: Array.isArray(raw.items) ? raw.items : [],
+          dismissedIds: Array.isArray(raw.dismissedIds) ? raw.dismissedIds : []
+        };
+      } catch {
+        return defaults;
+      }
+    }
+    let radarState = loadRadarState();
+    function saveRadarState() {
+      try { localStorage.setItem(RADAR_KEY, JSON.stringify(radarState)); } catch {}
+    }
+
+    const DEFAULT_DISCOGS_TOKEN = 'QxUgGQJzrAZkFURDcmgwahWrviOpnlNLzwFfhSDD';
+    function loadApiCfg() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {};
+        const hasKey = Object.prototype.hasOwnProperty.call(raw, 'discogsToken');
+        const token = hasKey ? String(raw.discogsToken || '').trim() : DEFAULT_DISCOGS_TOKEN;
+        return { discogsToken: token };
+      } catch {
+        return { discogsToken: DEFAULT_DISCOGS_TOKEN };
+      }
+    }
+    function saveApiCfg(cfg) {
+      localStorage.setItem(CFG_KEY, JSON.stringify({ discogsToken: String(cfg.discogsToken || '').trim() }));
+    }
+
+    // ---------- iTunes & Discogs API (v1.7 — bez MusicBrainz) ----------
+
+    function upgradeItunesArt(url) {
+      if (!url) return '';
+      return url.replace(/\/\d+x\d+bb\./, '/600x600bb.');
+    }
+
+    async function checkImageUrl(url, timeoutMs = 6000) {
+      if (!url) return false;
+      return new Promise((resolve) => {
+        const img = new Image();
+        const timer = setTimeout(() => { img.src = ''; resolve(false); }, timeoutMs);
+        img.onload = () => { clearTimeout(timer); resolve(true); };
+        img.onerror = () => { clearTimeout(timer); resolve(false); };
+        img.src = url;
+      });
+    }
+
+    async function fetchJSONDetailed(url, timeoutMs = 9000, headers = {}) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json', ...headers } });
+        if (!res.ok) return { ok: false, status: res.status, error: `HTTP ${res.status}`, data: null };
+        const data = await res.json();
+        return { ok: true, status: res.status, error: '', data };
+      } catch (err) {
+        const msg = err && err.name === 'AbortError' ? 'timeout' : (err?.message || 'błąd sieci/CORS');
+        return { ok: false, status: 0, error: msg, data: null };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchJSON(url, timeoutMs = 8000) {
+      const r = await fetchJSONDetailed(url, timeoutMs);
+      return r.ok ? r.data : null;
+    }
+
+    function barcodeVariants(code) {
+      const clean = String(code || '').replace(/\D/g, '');
+      if (!clean) return [];
+      const set = new Set([clean]);
+      if (clean.length === 13 && clean.startsWith('0')) set.add(clean.slice(1));
+      if (clean.length === 12) set.add('0' + clean);
+      if (clean.length === 14 && clean.startsWith('0')) {
+        set.add(clean.slice(1));
+        if (clean.startsWith('00')) set.add(clean.slice(2));
+      }
+      const noLead = clean.replace(/^0+/, '');
+      if (noLead.length >= 8) set.add(noLead);
+      return Array.from(set);
+    }
+
+    function mapDiscogsItem(item, barcodeFallback = '') {
+      const rawTitle = String(item.title || '').trim();
+      let artist = 'Nieznany wykonawca';
+      let title = rawTitle || 'Bez tytułu';
+      if (rawTitle.includes(' - ')) {
+        const parts = rawTitle.split(' - ');
+        artist = parts.shift().trim() || artist;
+        title = parts.join(' - ').trim() || title;
+      }
+      const fmtList = Array.isArray(item.format) ? item.format.join(' ') : '';
+      const format = /vinyl|lp|12"|7"|10"/i.test(fmtList) ? 'Winyl' : /cassette/i.test(fmtList) ? 'Kaseta' : 'CD';
+      const cover = safeImg(item.cover_image || item.thumb || '');
+      const coverClean = cover && !/spacer\.gif/i.test(cover) ? cover : '';
+      return {
+        artist, title,
+        year: extractYear(item.released || item.year, item.year),
+        releaseDate: normalizeReleaseDate(item.released || item.year || ''),
+        format,
+        genre: (Array.isArray(item.genre) ? item.genre[0] : '') || '',
+        label: (Array.isArray(item.label) ? item.label[0] : '') || '',
+        barcode: barcodeFallback || (Array.isArray(item.barcode) ? item.barcode[0] : '') || '',
+        coverUrl: coverClean,
+        source: 'Discogs'
+      };
+    }
+
+    function dedupeResults(items) {
+      const seen = new Set();
+      const out = [];
+      for (const it of items) {
+        const k = `${(it.artist||'').toLowerCase().trim()}|${(it.title||'').toLowerCase().trim()}|${it.source}`;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push(it);
+      }
+      return out;
+    }
+
+    async function searchByBarcode(code) {
+      const variants = barcodeVariants(code);
+      if (!variants.length) return { items: [], diag: ['Nieprawidłowy kod kreskowy (wpisz same cyfry).'], hadError: true };
+      const mainCode = variants[0];
+      const results = [];
+      const diag = [];
+      let hadError = false;
+      const cfg = loadApiCfg();
+
+      // 1. iTunes Lookup API
+      let itFound = 0;
+      let itErr = '';
+      for (const v of variants.slice(0, 2)) {
+        const itRes = await fetchJSONDetailed(`https://itunes.apple.com/lookup?upc=${encodeURIComponent(v)}&entity=album`, 7000);
+        if (!itRes.ok) { itErr = itRes.error; continue; }
+        for (const item of (itRes.data?.results || [])) {
+          if (item.wrapperType === 'collection' || item.collectionName) {
+            itFound++;
+            results.push({
+              artist: item.artistName || 'Nieznany wykonawca',
+              title: item.collectionName || 'Bez tytułu',
+              year: extractYear(item.releaseDate),
+              releaseDate: normalizeReleaseDate(item.releaseDate),
+              format: 'CD',
+              genre: item.primaryGenreName || '',
+              label: item.copyright ? item.copyright.slice(0, 48) : '',
+              barcode: mainCode,
+              coverUrl: upgradeItunesArt(item.artworkUrl100 || ''),
+              source: 'iTunes'
+            });
+          }
+        }
+        if (itFound > 0) break;
+      }
+      if (itFound > 0) diag.push(`iTunes: znaleziono ${itFound}`);
+      else if (itErr) { hadError = true; diag.push(`iTunes: błąd (${itErr})`); }
+      else diag.push('iTunes: 0 wyników');
+
+      // 2. Discogs API (if token configured)
+      if (cfg.discogsToken) {
+        const dRes = await fetchJSONDetailed(
+          `https://api.discogs.com/database/search?barcode=${encodeURIComponent(mainCode)}&type=release&per_page=8&token=${encodeURIComponent(cfg.discogsToken)}`,
+          9000
+        );
+        if (dRes.ok) {
+          const ds = dRes.data?.results || [];
+          diag.push(`Discogs: znaleziono ${ds.length}`);
+          for (const item of ds) results.push(mapDiscogsItem(item, mainCode));
+        } else {
+          hadError = true;
+          diag.push(`Discogs: błąd (${dRes.error})`);
+        }
+      } else {
+        diag.push('Discogs: pominięto (brak tokenu w Więcej)');
+      }
+
+      return { items: dedupeResults(results), diag, hadError };
+    }
+
+    async function searchCatalog(query) {
+      const q = String(query || '').trim();
+      if (!q) return [];
+      const results = [];
+      const cfg = loadApiCfg();
+
+      const itData = await fetchJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=album&limit=10`);
+      for (const item of (itData?.results || [])) {
+        results.push({
+          artist: item.artistName || 'Nieznany wykonawca',
+          title: item.collectionName || 'Bez tytułu',
+          year: extractYear(item.releaseDate),
+          releaseDate: normalizeReleaseDate(item.releaseDate),
+          format: 'CD',
+          genre: item.primaryGenreName || '',
+          label: item.copyright ? item.copyright.slice(0, 48) : '',
+          barcode: '',
+          coverUrl: upgradeItunesArt(item.artworkUrl100 || ''),
+          source: 'iTunes'
+        });
+      }
+
+      if (cfg.discogsToken) {
+        const dData = await fetchJSON(`https://api.discogs.com/database/search?q=${encodeURIComponent(q)}&type=release&per_page=8&token=${encodeURIComponent(cfg.discogsToken)}`);
+        for (const item of (dData?.results || [])) results.push(mapDiscogsItem(item));
+      }
+
+      return dedupeResults(results);
+    }
+
+    async function findBestCover(album, collectAll = false) {
+      const candidates = [];
+      const seen = new Set();
+      const cfg = loadApiCfg();
+      const pushCand = (url, label) => {
+        const clean = safeImg(url);
+        if (!clean || seen.has(clean)) return;
+        seen.add(clean);
+        candidates.push({ url: clean, label });
+      };
+
+      if (album.barcode) {
+        const variants = barcodeVariants(album.barcode);
+        if (variants.length) {
+          const it = await fetchJSON(`https://itunes.apple.com/lookup?upc=${encodeURIComponent(variants[0])}&entity=album`, 6500);
+          for (const item of (it?.results || [])) {
+            const hi = upgradeItunesArt(item.artworkUrl100 || '');
+            if (hi) {
+              pushCand(hi, 'iTunes • kod');
+              if (!collectAll) return candidates[0].url;
+            }
+          }
+          if (cfg.discogsToken) {
+            const dData = await fetchJSON(`https://api.discogs.com/database/search?barcode=${encodeURIComponent(variants[0])}&type=release&per_page=5&token=${encodeURIComponent(cfg.discogsToken)}`);
+            for (const item of (dData?.results || [])) {
+              const img = item.cover_image || item.thumb || '';
+              if (img && !/spacer\.gif/i.test(img)) {
+                pushCand(img, 'Discogs • kod');
+                if (!collectAll) return candidates[0].url;
+              }
+            }
+          }
+        }
+      }
+
+      const term = `${album.artist || ''} ${album.title || ''}`.trim();
+      if (term) {
+        const it = await fetchJSON(`https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=album&limit=6`);
+        for (const item of (it?.results || [])) {
+          const hi = upgradeItunesArt(item.artworkUrl100 || '');
+          if (hi) {
+            pushCand(hi, `iTunes • ${item.collectionName || ''}`);
+            if (!collectAll) return candidates[0].url;
+          }
+        }
+
+        if (cfg.discogsToken) {
+          const dData = await fetchJSON(`https://api.discogs.com/database/search?q=${encodeURIComponent(term)}&type=release&per_page=6&token=${encodeURIComponent(cfg.discogsToken)}`);
+          for (const item of (dData?.results || [])) {
+            const img = item.cover_image || item.thumb || '';
+            if (img && !/spacer\.gif/i.test(img)) {
+              pushCand(img, `Discogs • ${item.year || 'wydanie'}`);
+              if (!collectAll) return candidates[0].url;
+            }
+          }
+        }
+      }
+
+      return collectAll ? candidates : (candidates[0]?.url || '');
+    }
+
+    async function autoFetchCoverForAlbum(albumId) {
+      const target = albums.find((a) => a.id === albumId);
+      if (!target || safeImg(target.coverUrl) || fetchingIds.has(albumId)) return false;
+      fetchingIds.add(albumId);
+      render();
+      try {
+        const url = await findBestCover(target, false);
+        const latest = albums.find((a) => a.id === albumId);
+        if (latest && !safeImg(latest.coverUrl) && url) {
+          latest.coverUrl = url;
+          await dbPut(latest);
+          toast(`Pobrano okładkę: ${latest.title}`);
+          return true;
+        }
+        return false;
+      } finally {
+        fetchingIds.delete(albumId);
+        render();
+      }
+    }
+
+    // ---------- Artist Discography & Release Radar Engine (v1.5) ----------
+    function getOwnedArtistMap() {
+      const map = new Map(); // normArtist -> { name, count, albums: [] }
+      for (const a of albums) {
+        const rawName = String(a.artist || '').trim();
+        const key = normalizeArtistName(rawName);
+        if (!key) continue;
+        if (!map.has(key)) map.set(key, { key, name: rawName, albums: [] });
+        map.get(key).albums.push(a);
+      }
+      return map;
+    }
+
+    function isAlbumOwned(artistName, albumTitle) {
+      const aKey = normalizeArtistName(artistName);
+      const tKey = normalizeAlbumTitle(albumTitle);
+      if (!tKey) return false;
+      for (const a of albums) {
+        if (aKey && normalizeArtistName(a.artist) !== aKey) continue;
+        if (normalizeAlbumTitle(a.title) === tKey) return true;
+      }
+      return false;
+    }
+
+    function getActiveRadarItems() {
+      const dismissed = new Set(radarState.dismissedIds || []);
+      return (radarState.items || []).filter((it) => {
+        const id = it.key || releaseKey(it.artist, it.title);
+        if (dismissed.has(id)) return false;
+        if (isAlbumOwned(it.artist, it.title)) return false;
+        if (radarState.studioOnly && (isNonStudioRelease(it.title, it.secondaryTypes, it.trackCount) || isEditionReissueTitle(it.title))) {
+          return false;
+        }
+        const future = isFutureReleaseDate(it.releaseDate);
+        const recent = isRecentWithinMonths(it.releaseDate, radarState.recentMonths);
+        return future || recent;
+      });
+    }
+
+    function updateRadarIndicators() {
+      const active = getActiveRadarItems();
+      const count = active.length;
+      const stripBtn = $('btn-radar-strip');
+      const countEl = $('radar-strip-count');
+      const labelEl = $('radar-strip-label');
+      const navBadge = $('nav-radar-badge');
+      const navDot = $('nav-radar-dot');
+
+      if (radarRunning) {
+        stripBtn.classList.remove('hidden');
+        labelEl.textContent = 'Radar sprawdza...';
+        countEl.classList.toggle('hidden', count === 0);
+        countEl.textContent = count;
+        navBadge.classList.add('hidden');
+        navDot.classList.remove('hidden');
+      } else if (count > 0) {
+        stripBtn.classList.remove('hidden');
+        labelEl.textContent = 'Radar premier';
+        countEl.classList.remove('hidden');
+        countEl.textContent = count;
+        navBadge.textContent = count > 99 ? '99+' : String(count);
+        navBadge.classList.remove('hidden');
+        navDot.classList.add('hidden');
+      } else {
+        stripBtn.classList.add('hidden');
+        navBadge.classList.add('hidden');
+        navDot.classList.add('hidden');
+      }
+
+      const hasUtil = !$('btn-install').classList.contains('hidden')
+        || !$('btn-backfill').classList.contains('hidden')
+        || !stripBtn.classList.contains('hidden');
+      $('utility-strip').classList.toggle('hidden', !hasUtil);
+    }
+
+    async function fetchArtistDiscography(artistName, forceRefresh = false) {
+      const cleanName = String(artistName || '').trim();
+      const aKey = normalizeArtistName(cleanName);
+      if (!aKey) return { items: [], diag: ['Brak nazwy wykonawcy.'], hadError: true };
+
+      if (!forceRefresh && discoCache.has(aKey)) {
+        const entry = discoCache.get(aKey);
+        if (Date.now() - entry.ts < DISCO_TTL_MS) return entry;
+      }
+
+      const merged = new Map(); // normArtist|normTitle -> release object
+      const diag = [];
+      let hadError = false;
+      const cfg = loadApiCfg();
+
+      const upsert = (rel) => {
+        const tKey = normalizeAlbumTitle(rel.title);
+        if (!tKey) return;
+        const fullKey = `${aKey}|${tKey}`;
+        if (!merged.has(fullKey)) {
+          merged.set(fullKey, {
+            key: fullKey,
+            artist: cleanName,
+            title: rel.title,
+            releaseDate: normalizeReleaseDate(rel.releaseDate || ''),
+            year: extractYear(rel.releaseDate),
+            coverUrl: safeImg(rel.coverUrl || ''),
+            genre: rel.genre || '',
+            format: rel.format || 'CD',
+            secondaryTypes: Array.isArray(rel.secondaryTypes) ? [...rel.secondaryTypes] : [],
+            trackCount: Number(rel.trackCount) || 0,
+            source: rel.source || ''
+          });
+        } else {
+          const ex = merged.get(fullKey);
+          const bestDate = earliestDate(ex.releaseDate, rel.releaseDate);
+          ex.releaseDate = bestDate;
+          ex.year = extractYear(bestDate);
+          if (!ex.coverUrl && rel.coverUrl) ex.coverUrl = safeImg(rel.coverUrl);
+          else if (rel.source === 'iTunes' && rel.coverUrl) ex.coverUrl = safeImg(rel.coverUrl);
+          if (!ex.genre && rel.genre) ex.genre = rel.genre;
+          if (!ex.trackCount && rel.trackCount) ex.trackCount = Number(rel.trackCount) || 0;
+          const secs = new Set([...(ex.secondaryTypes || []), ...(rel.secondaryTypes || [])]);
+          ex.secondaryTypes = Array.from(secs);
+          if (isEditionReissueTitle(ex.title) && !isEditionReissueTitle(rel.title)) {
+            ex.title = rel.title;
+          }
+          if (rel.source && !ex.source.includes(rel.source)) {
+            ex.source = ex.source ? `${ex.source} + ${rel.source}` : rel.source;
+          }
+        }
+      };
+
+      // 1. iTunes Search API (fast, catches pre-orders & future release dates)
+      const itRes = await fetchJSONDetailed(
+        `https://itunes.apple.com/search?term=${encodeURIComponent(cleanName)}&entity=album&attribute=artistTerm&limit=50`,
+        9000
+      );
+      if (itRes.ok) {
+        let itCount = 0;
+        for (const item of (itRes.data?.results || [])) {
+          if (normalizeArtistName(item.artistName) !== aKey) continue;
+          itCount++;
+          upsert({
+            title: item.collectionName || '',
+            releaseDate: item.releaseDate || '',
+            coverUrl: upgradeItunesArt(item.artworkUrl100 || ''),
+            genre: item.primaryGenreName || '',
+            format: 'CD',
+            secondaryTypes: [],
+            trackCount: item.trackCount || 0,
+            source: 'iTunes'
+          });
+        }
+        diag.push(`iTunes: ${itCount}`);
+      } else {
+        hadError = true;
+        diag.push(`iTunes: błąd (${itRes.error})`);
+      }
+
+      // 2. Discogs API (master albums for artist — requires token in Więcej)
+      if (cfg.discogsToken) {
+        const dRes = await fetchJSONDetailed(
+          `https://api.discogs.com/database/search?artist=${encodeURIComponent(cleanName)}&type=master&format=album&per_page=50&token=${encodeURIComponent(cfg.discogsToken)}`,
+          10000
+        );
+        if (dRes.ok) {
+          let dCount = 0;
+          for (const item of (dRes.data?.results || [])) {
+            const mapped = mapDiscogsItem(item);
+            if (normalizeArtistName(mapped.artist) !== aKey) continue;
+            const fmtArr = Array.isArray(item.format) ? item.format.map((x) => String(x).toLowerCase()) : [];
+            const secs = [];
+            if (fmtArr.some((f) => f.includes('compilation'))) secs.push('compilation');
+            if (fmtArr.some((f) => f.includes('single'))) secs.push('single');
+            if (fmtArr.some((f) => f.includes('unofficial'))) secs.push('demo');
+            dCount++;
+            upsert({
+              title: mapped.title,
+              releaseDate: mapped.releaseDate,
+              coverUrl: mapped.coverUrl,
+              genre: mapped.genre,
+              format: mapped.format,
+              secondaryTypes: secs,
+              trackCount: 0,
+              source: 'Discogs'
+            });
+          }
+          diag.push(`Discogs: ${dCount}`);
+        } else {
+          hadError = true;
+          diag.push(`Discogs: błąd (${dRes.error})`);
+        }
+      } else {
+        diag.push('Discogs: brak tokenu');
+      }
+
+      const items = Array.from(merged.values()).sort((a, b) => {
+        const fa = isFutureReleaseDate(a.releaseDate) ? 1 : 0;
+        const fb = isFutureReleaseDate(b.releaseDate) ? 1 : 0;
+        if (fa !== fb) return fb - fa;
+        if (fa) {
+          return releaseDateSortValue(a, 99999999) - releaseDateSortValue(b, 99999999);
+        }
+        return releaseDateSortValue(b, 0) - releaseDateSortValue(a, 0);
+      });
+
+      const result = { ts: Date.now(), items, diag, hadError };
+      if (!hadError || items.length > 0) discoCache.set(aKey, result);
+      return result;
+    }
+
+    async function addReleaseItemToCollection(item) {
+      if (isAlbumOwned(item.artist, item.title)) {
+        toast('Ten album jest już w Twojej kolekcji.');
+        return false;
+      }
+      const normDate = normalizeReleaseDate(item.releaseDate || item.year || '');
+      const isFuture = isFutureReleaseDate(normDate);
+      const newAlb = {
+        id: uid(),
+        artist: String(item.artist || '').trim(),
+        title: String(item.title || '').trim(),
+        releaseDate: normDate,
+        year: extractYear(normDate, item.year),
+        format: item.format || 'CD',
+        genre: item.genre || '',
+        status: isFuture ? 'Lista życzeń' : 'W kolekcji',
+        barcode: '',
+        label: '',
+        notes: isFuture ? 'Dodano z Radaru premier (zapowiedź).' : '',
+        coverUrl: safeImg(item.coverUrl || ''),
+        createdAt: Date.now(),
+        isDemo: false
+      };
+      albums.push(newAlb);
+      await dbPut(newAlb);
+      render();
+      toast(`Dodano: ${newAlb.title}`);
+      if (!newAlb.coverUrl) {
+        autoFetchCoverForAlbum(newAlb.id);
+      }
+      return true;
+    }
+
+    // ---------- Discography Renderer (shared by modal-detail tab & Dyskografie view) ----------
+    const discoViewPrefs = { filter: 'all', studioOnly: true };
+
+    function renderDiscoContent(rootEl, artistName, data, forceRefreshFn) {
+      const allItems = data?.items || [];
+      const filteredStudio = discoViewPrefs.studioOnly
+        ? allItems.filter((it) => !isNonStudioRelease(it.title, it.secondaryTypes, it.trackCount))
+        : allItems;
+
+      const enriched = filteredStudio.map((it) => ({
+        ...it,
+        owned: isAlbumOwned(artistName, it.title),
+        upcoming: isFutureReleaseDate(it.releaseDate)
+      }));
+
+      const ownedCount = enriched.filter((x) => x.owned).length;
+      const missingCount = enriched.filter((x) => !x.owned).length;
+      const upcomingCount = enriched.filter((x) => x.upcoming && !x.owned).length;
+
+      const visible = enriched.filter((x) => {
+        if (discoViewPrefs.filter === 'missing') return !x.owned;
+        if (discoViewPrefs.filter === 'owned') return x.owned;
+        return true;
+      });
+
+      const listHtml = visible.length
+        ? `<div class="disco-list">${visible.map((it, idx) => {
+            const dStr = formatReleaseDate(it) || '—';
+            const delta = it.upcoming ? formatDaysDelta(it.releaseDate) : '';
+            const safeCover = safeImg(it.coverUrl);
+            let badgeHtml = `<span class="status-pill pill-missing">Brakuje</span>`;
+            if (it.owned) badgeHtml = `<span class="status-pill pill-owned">W kolekcji</span>`;
+            else if (it.upcoming) badgeHtml = `<span class="status-pill pill-upcoming">Zapowiedziana${delta ? ' • ' + esc(delta) : ''}</span>`;
+
+            return `
+              <div class="release-row">
+                <div class="release-thumb">
+                  ${safeCover
+                    ? `<img src="${esc(safeCover)}" alt="" loading="lazy" onerror="this.remove();" />`
+                    : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>`}
+                </div>
+                <div class="release-info">
+                  <div class="release-title">${esc(it.title)}</div>
+                  <div class="release-sub">${esc(dStr)}${it.genre ? ' • ' + esc(it.genre) : ''}</div>
+                  <div class="release-badges">${badgeHtml}</div>
+                </div>
+                <div class="release-actions">
+                  ${it.owned
+                    ? `<span style="font-size:12px; color:var(--log-ok); font-weight:700; padding:0 6px;">✓</span>`
+                    : `<button type="button" class="btn btn-primary btn-sm" data-disco-add="${idx}">+ Dodaj</button>`}
+                </div>
+              </div>`;
+          }).join('')}</div>`
+        : `<div class="note-box">${enriched.length ? 'Brak płyt dla wybranego filtra.' : 'Nie znaleziono wydań w katalogach. Spróbuj odznaczyć „Tylko albumy studyjne” albo odświeżyć.'}</div>`;
+
+      rootEl.innerHTML = `
+        <div class="disco-head-row">
+          <div class="disco-artist-title">${esc(artistName)}</div>
+          <button type="button" class="btn btn-sm" data-disco-refresh="1">Odśwież</button>
+        </div>
+        <div class="disco-stats">
+          <span>Wydania: <strong>${enriched.length}</strong></span>
+          <span>W kolekcji: <strong>${ownedCount}</strong></span>
+          <span>Brakuje: <strong>${missingCount}</strong></span>
+          ${upcomingCount ? `<span>Zapowiedziane: <strong>${upcomingCount}</strong></span>` : ''}
+        </div>
+        <div class="disco-filters">
+          <div class="filter-pills" role="group" aria-label="Filtr dyskografii">
+            <button type="button" class="filter-pill ${discoViewPrefs.filter === 'all' ? 'active' : ''}" data-disco-filter="all">Wszystkie</button>
+            <button type="button" class="filter-pill ${discoViewPrefs.filter === 'missing' ? 'active' : ''}" data-disco-filter="missing">Brakujące</button>
+            <button type="button" class="filter-pill ${discoViewPrefs.filter === 'owned' ? 'active' : ''}" data-disco-filter="owned">W kolekcji</button>
+          </div>
+          <label class="checkbox-row" style="font-size:12px;">
+            <input type="checkbox" data-disco-studio="1" ${discoViewPrefs.studioOnly ? 'checked' : ''} />
+            <span>Tylko albumy studyjne</span>
+          </label>
+        </div>
+        <div class="diag-line ${data?.hadError ? 'diag-err' : ''}">${data?.diag?.length ? 'Źródła: ' + esc(data.diag.join(' • ')) : ''}</div>
+        ${listHtml}
+      `;
+
+      const refBtn = rootEl.querySelector('[data-disco-refresh]');
+      if (refBtn) refBtn.onclick = () => forceRefreshFn();
+
+      rootEl.querySelectorAll('[data-disco-filter]').forEach((b) => {
+        b.onclick = () => {
+          discoViewPrefs.filter = b.dataset.discoFilter;
+          renderDiscoContent(rootEl, artistName, data, forceRefreshFn);
+        };
+      });
+
+      const studioCb = rootEl.querySelector('[data-disco-studio]');
+      if (studioCb) {
+        studioCb.onchange = () => {
+          discoViewPrefs.studioOnly = studioCb.checked;
+          renderDiscoContent(rootEl, artistName, data, forceRefreshFn);
+        };
+      }
+
+      rootEl.querySelectorAll('[data-disco-add]').forEach((b) => {
+        b.onclick = async () => {
+          const chosen = visible[Number(b.dataset.discoAdd)];
+          if (!chosen) return;
+          b.disabled = true;
+          await addReleaseItemToCollection(chosen);
+          renderDiscoContent(rootEl, artistName, data, forceRefreshFn);
+        };
+      });
+    }
+
+    async function loadAndRenderDiscography(artistName, rootEl, forceRefresh = false) {
+      const cleanName = String(artistName || '').trim();
+      if (!cleanName) {
+        rootEl.innerHTML = `<div class="note-box">Wpisz nazwę wykonawcy w zakładce Szczegóły, aby sprawdzić dyskografię.</div>`;
+        return;
+      }
+      rootEl.innerHTML = `<div class="note-box"><span class="spinner"></span> Pobieram dyskografię wykonawcy <strong>${esc(cleanName)}</strong> z iTunes i Discogs...</div>`;
+      const data = await fetchArtistDiscography(cleanName, forceRefresh);
+      renderDiscoContent(rootEl, cleanName, data, () => loadAndRenderDiscography(cleanName, rootEl, true));
+    }
+
+    function switchMainTab(tabName) {
+      const allowed = ['collection', 'discographies', 'radar', 'more'];
+      activeTab = allowed.includes(tabName) ? tabName : 'collection';
+
+      allowed.forEach((name) => {
+        $('view-' + name).classList.toggle('hidden', name !== activeTab);
+      });
+      document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+        const isActive = btn.dataset.navTab === activeTab;
+        btn.classList.toggle('active', isActive);
+        if (isActive) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+
+      if (activeTab === 'discographies') {
+        if (activeDiscoArtist) {
+          $('disco-list-pane').classList.add('hidden');
+          $('disco-detail-pane').classList.remove('hidden');
+          loadAndRenderDiscography(activeDiscoArtist, $('tab-disco-root'), false);
+        } else {
+          $('disco-detail-pane').classList.add('hidden');
+          $('disco-list-pane').classList.remove('hidden');
+          renderArtistPickerList();
+        }
+      } else if (activeTab === 'radar') {
+        renderRadarView();
+      } else if (activeTab === 'more') {
+        renderMoreView();
+      } else {
+        render();
+      }
+
+      updateFabVisibility();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function openArtistDiscographyInTab(artistName) {
+      const cleanName = String(artistName || '').trim();
+      if (!cleanName) return;
+      activeDiscoArtist = cleanName;
+      switchMainTab('discographies');
+    }
+
+    function renderArtistPickerList() {
+      const q = $('artist-picker-search').value.trim().toLowerCase();
+      const allEntries = Array.from(getOwnedArtistMap().values())
+        .sort((a, b) => a.name.localeCompare(b.name, 'pl', { sensitivity: 'base' }));
+      const entries = allEntries.filter((e) => !q || e.name.toLowerCase().includes(q));
+
+      $('disco-overview-sub').textContent = allEntries.length
+        ? `${allEntries.length} ${allEntries.length === 1 ? 'wykonawca' : 'wykonawców'} w kolekcji — wybierz, żeby zobaczyć brakujące płyty`
+        : 'Dodaj płyty do kolekcji, aby przeglądać dyskografie';
+
+      const box = $('artist-picker-list');
+      if (!entries.length) {
+        box.innerHTML = `<div class="note-box">${allEntries.length ? 'Brak wykonawców pasujących do filtra.' : 'Twoja kolekcja jest jeszcze pusta.'}</div>`;
+        return;
+      }
+      box.innerHTML = entries.map((e, i) => {
+        const thumbAlb = e.albums.find((x) => safeImg(x.coverUrl));
+        const thumbUrl = thumbAlb ? safeImg(thumbAlb.coverUrl) : '';
+        const cnt = e.albums.length;
+        const label = cnt === 1 ? 'płyta' : (cnt < 5 ? 'płyty' : 'płyt');
+        return `
+          <button type="button" class="artist-row" data-pick-artist="${i}">
+            <div class="artist-row-main">
+              <div class="artist-row-thumb">
+                ${thumbUrl
+                  ? `<img src="${esc(thumbUrl)}" alt="" loading="lazy" onerror="this.remove();" />`
+                  : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>`}
+              </div>
+              <div class="artist-row-text">
+                <strong>${esc(e.name)}</strong>
+                <small>Sprawdź dyskografię i braki</small>
+              </div>
+            </div>
+            <span>${cnt} ${label} →</span>
+          </button>`;
+      }).join('');
+      box.querySelectorAll('[data-pick-artist]').forEach((btn) => {
+        btn.onclick = () => {
+          const picked = entries[Number(btn.dataset.pickArtist)];
+          openArtistDiscographyInTab(picked.name);
+        };
+      });
+    }
+
+    function switchDetailTab(tabName) {
+      detailTab = tabName === 'disco' ? 'disco' : 'info';
+      document.querySelectorAll('[data-detail-tab]').forEach((t) => {
+        t.classList.toggle('active', t.dataset.detailTab === detailTab);
+      });
+      $('detail-pane-info').classList.toggle('hidden', detailTab !== 'info');
+      $('detail-pane-disco').classList.toggle('hidden', detailTab !== 'disco');
+      $('detail-modal-foot').classList.toggle('hidden', detailTab === 'disco');
+      if (detailTab === 'disco') {
+        const artistName = $('d-artist').value.trim() || currentDetailDiscoArtist;
+        currentDetailDiscoArtist = artistName;
+        loadAndRenderDiscography(artistName, $('detail-disco-root'), false);
+      }
+    }
+
+    // ---------- Radar Premier UI & Scanner ----------
+    function renderRadarView() {
+      $('radar-autocheck').checked = !!radarState.autoCheck;
+      $('radar-studio-only').checked = !!radarState.studioOnly;
+      $('radar-window').value = String(radarState.recentMonths);
+
+      if (radarState.lastChecked) {
+        const d = new Date(radarState.lastChecked);
+        $('radar-last-checked').textContent = `Ostatnie sprawdzenie: ${d.toLocaleDateString('pl-PL')} ${d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}`;
+      } else {
+        $('radar-last-checked').textContent = 'Jeszcze nie sprawdzano • tylko w aplikacji';
+      }
+
+      const dismissedCount = (radarState.dismissedIds || []).length;
+      $('radar-dismissed-count').textContent = dismissedCount;
+      $('btn-radar-restore').classList.toggle('hidden', dismissedCount === 0);
+
+      $('btn-radar-scan').disabled = radarRunning;
+      $('btn-radar-stop').disabled = !radarRunning;
+      $('radar-progress-wrap').classList.toggle('hidden', !radarRunning);
+
+      const items = getActiveRadarItems();
+      const upcoming = items
+        .filter((it) => isFutureReleaseDate(it.releaseDate))
+        .sort((a, b) => releaseDateSortValue(a, 99999999) - releaseDateSortValue(b, 99999999));
+      const recent = items
+        .filter((it) => !isFutureReleaseDate(it.releaseDate))
+        .sort((a, b) => releaseDateSortValue(b, 0) - releaseDateSortValue(a, 0));
+
+      const box = $('radar-results');
+      if (!upcoming.length && !recent.length) {
+        box.innerHTML = `<div class="note-box">${radarState.lastChecked
+          ? 'Brak nowych zapowiedzianych ani świeżych brakujących wydań dla wykonawców z Twojej kolekcji.'
+          : 'Kliknij <strong>Sprawdź teraz</strong>, aby przeskanować wykonawców z kolekcji.'}</div>`;
+        return;
+      }
+
+      const renderRows = (arr, isUp) => arr.map((it) => {
+        const dStr = formatReleaseDate(it) || '—';
+        const delta = formatDaysDelta(it.releaseDate);
+        const safeCover = safeImg(it.coverUrl);
+        const rKey = it.key || releaseKey(it.artist, it.title);
+        return `
+          <div class="release-row">
+            <div class="release-thumb">
+              ${safeCover
+                ? `<img src="${esc(safeCover)}" alt="" loading="lazy" onerror="this.remove();" />`
+                : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>`}
+            </div>
+            <div class="release-info">
+              <div class="release-title">${esc(it.title)}</div>
+              <div class="release-sub">${esc(it.artist)} • ${esc(dStr)}</div>
+              <div class="release-badges">
+                <span class="status-pill ${isUp ? 'pill-upcoming' : 'pill-recent'}">${isUp ? 'Zapowiedź' : 'Nowe wydanie'}${delta ? ' • ' + esc(delta) : ''}</span>
+              </div>
+            </div>
+            <div class="release-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-radar-add="${esc(rKey)}">+ Dodaj</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-radar-hide="${esc(rKey)}" title="Ukryj z radaru">Ukryj</button>
+            </div>
+          </div>`;
+      }).join('');
+
+      let out = '';
+      if (upcoming.length) {
+        out += `<div class="radar-section-head">Zapowiedziane premiery (${upcoming.length})</div>${renderRows(upcoming, true)}`;
+      }
+      if (recent.length) {
+        out += `<div class="radar-section-head">Świeże wydania spoza kolekcji (${recent.length})</div>${renderRows(recent, false)}`;
+      }
+      box.innerHTML = out;
+
+      box.querySelectorAll('[data-radar-add]').forEach((b) => {
+        b.onclick = async () => {
+          const rKey = b.dataset.radarAdd;
+          const found = items.find((x) => (x.key || releaseKey(x.artist, x.title)) === rKey);
+          if (!found) return;
+          b.disabled = true;
+          await addReleaseItemToCollection(found);
+          renderRadarView();
+          updateRadarIndicators();
+        };
+      });
+
+      box.querySelectorAll('[data-radar-hide]').forEach((b) => {
+        b.onclick = () => {
+          const rKey = b.dataset.radarHide;
+          if (!radarState.dismissedIds.includes(rKey)) {
+            radarState.dismissedIds.push(rKey);
+            saveRadarState();
+          }
+          renderRadarView();
+          updateRadarIndicators();
+          toast('Ukryto wydanie z Radaru premier.');
+        };
+      });
+    }
+
+    async function runRadarScan(silent = false) {
+      if (radarRunning) return;
+      const artistEntries = Array.from(getOwnedArtistMap().values());
+      if (!artistEntries.length) {
+        if (!silent) toast('Dodaj najpierw przynajmniej jedną płytę do kolekcji.');
+        return;
+      }
+
+      // Limit silent background scan to 35 unique artists per cycle so it stays gentle
+      const batch = silent ? artistEntries.slice(0, 35) : artistEntries;
+      radarRunning = true;
+      radarStop = false;
+      updateRadarIndicators();
+      if (!silent) {
+        $('radar-diag').classList.add('hidden');
+        $('radar-bar').style.width = '0%';
+        renderRadarView();
+      }
+
+      const prevMap = new Map((radarState.items || []).map((it) => [it.key || releaseKey(it.artist, it.title), it]));
+      const collected = new Map();
+      const scannedOkKeys = new Set();
+      let errorCount = 0;
+
+      for (let i = 0; i < batch.length; i++) {
+        if (radarStop) break;
+        const entry = batch[i];
+        if (!silent) {
+          $('radar-progress-text').textContent = `Sprawdzam ${i + 1}/${batch.length}: ${entry.name}`;
+          $('radar-bar').style.width = `${Math.round((i / batch.length) * 100)}%`;
+        }
+
+        const res = await fetchArtistDiscography(entry.name, !silent);
+        if (res.hadError) errorCount++;
+        if (!res.hadError || (res.items && res.items.length > 0)) {
+          scannedOkKeys.add(entry.key);
+        }
+
+        for (const it of (res.items || [])) {
+          if (isAlbumOwned(it.artist, it.title)) continue;
+          const future = isFutureReleaseDate(it.releaseDate);
+          const recent24 = isRecentWithinMonths(it.releaseDate, 24);
+          if (!future && !recent24) continue;
+          const k = it.key || releaseKey(it.artist, it.title);
+          collected.set(k, {
+            key: k,
+            artist: it.artist,
+            title: it.title,
+            releaseDate: it.releaseDate,
+            year: it.year,
+            coverUrl: it.coverUrl,
+            genre: it.genre,
+            format: it.format,
+            secondaryTypes: it.secondaryTypes || [],
+            trackCount: it.trackCount || 0,
+            source: it.source || ''
+          });
+        }
+
+        if (!silent) {
+          $('radar-bar').style.width = `${Math.round(((i + 1) / batch.length) * 100)}%`;
+        }
+      }
+
+      // Preserve previously cached items for unscanned, stopped, or temporarily failing artists
+      const activeArtistKeys = new Set(artistEntries.map((e) => e.key));
+      for (const [k, oldIt] of prevMap.entries()) {
+        const aKey = normalizeArtistName(oldIt.artist);
+        if (activeArtistKeys.has(aKey) && !scannedOkKeys.has(aKey) && !collected.has(k) && !isAlbumOwned(oldIt.artist, oldIt.title)) {
+          collected.set(k, oldIt);
+        }
+      }
+
+      radarState.items = Array.from(collected.values());
+      if (!radarStop) {
+        radarState.lastChecked = Date.now();
+      }
+      saveRadarState();
+
+      radarRunning = false;
+      const activeCount = getActiveRadarItems().length;
+      updateRadarIndicators();
+
+      if (activeTab === 'radar') {
+        const diagEl = $('radar-diag');
+        diagEl.textContent = radarStop
+          ? 'Sprawdzanie przerwane przez użytkownika.'
+          : `Przeskanowano wykonawców: ${batch.length}${errorCount ? ` • błędy sieci przy ${errorCount}` : ' • bez błędów'}.`;
+        diagEl.className = 'diag-line ' + (errorCount ? 'diag-err' : 'diag-ok');
+        diagEl.classList.remove('hidden');
+        renderRadarView();
+      }
+
+      if (silent && activeCount > 0) {
+        toast(`Radar premier: ${activeCount} ${activeCount === 1 ? 'wydanie' : (activeCount < 5 ? 'wydania' : 'wydań')} do sprawdzenia!`);
+      } else if (!silent && !radarStop) {
+        toast(`Radar premier: znaleziono ${activeCount}.`);
+      }
+    }
+
+    function compressImageFile(file, maxSize = 600, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Nie udało się odczytać pliku.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Nieprawidłowy obraz.'));
+          img.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------- Barcode Scanner ----------
+    function loadQrLib() {
+      if (window.Html5Qrcode) return Promise.resolve(true);
+      if (scannerLibPromise) return scannerLibPromise;
+      const loadScript = (src) => new Promise((resolve) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve(!!window.Html5Qrcode);
+        s.onerror = () => { s.remove(); resolve(false); };
+        document.head.appendChild(s);
+      });
+      scannerLibPromise = loadScript('./vendor/html5-qrcode.min.js').then((ok) => {
+        if (ok) return true;
+        return loadScript('https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js');
+      });
+      return scannerLibPromise;
+    }
+
+    async function startScanner() {
+      if (!window.isSecureContext) {
+        toast('Aparat wymaga HTTPS (lub aplikacji APK). Wpisz kod ręcznie.');
+        return;
+      }
+      const ok = await loadQrLib();
+      if (!ok || !window.Html5Qrcode) {
+        toast('Brak połączenia do biblioteki skanera. Wpisz kod ręcznie.');
+        return;
+      }
+      try {
+        await stopScanner();
+        try {
+          const opts = { experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
+          if (window.Html5QrcodeSupportedFormats) {
+            const F = window.Html5QrcodeSupportedFormats;
+            opts.formatsToSupport = [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.ITF, F.CODE_128, F.QR_CODE].filter((x) => x !== undefined);
+          }
+          html5Qr = new window.Html5Qrcode('scanner-reader', opts);
+        } catch {
+          html5Qr = new window.Html5Qrcode('scanner-reader');
+        }
+        $('btn-stop-scan').classList.remove('hidden');
+      $('btn-torch-scan').classList.remove('hidden');
+      $('btn-torch-scan').textContent = 'Latarka: wył.';
+      $('btn-torch-scan').dataset.torch = 'off';
+        $('btn-start-scan').disabled = true;
+        await html5Qr.start(
+          { facingMode: 'environment' },
+          {
+            fps: 12,
+            qrbox: (vw, vh) => ({
+              width: Math.max(180, Math.floor(vw * 0.85)),
+              height: Math.max(95, Math.floor(vh * 0.45))
+            })
+          },
+          async (decoded) => {
+            const clean = String(decoded || '').trim().replace(/\D/g, '');
+            if (clean.length >= 8 && clean.length <= 14) {
+              await stopScanner();
+              $('barcode-manual').value = clean;
+              toast(`Zeskanowano kod: ${clean}`);
+              runBarcodeLookup(clean);
+            }
+          },
+          () => {}
+        );
+      } catch (err) {
+        const errName = (err && err.name) ? err.name : '';
+        const errMsg = (err && err.message) ? err.message : String(err || 'Nieznany błąd');
+        console.error('[Płytoteka Camera Error]', err);
+        toast(errName === 'NotAllowedError'
+          ? 'Brak zgody na aparat (NotAllowedError). Sprawdź uprawnienia w Androidzie.'
+          : `Błąd aparatu: ${errName ? errName + ' — ' : ''}${errMsg}`);
+        $('btn-start-scan').disabled = false;
+        $('btn-stop-scan').classList.add('hidden');
+      $('btn-torch-scan').classList.add('hidden');
+      $('btn-torch-scan').textContent = 'Latarka: wył.';
+      $('btn-torch-scan').dataset.torch = 'off';
+      }
+    }
+
+    async function stopScanner() {
+      if (html5Qr) {
+        try { await html5Qr.stop(); await html5Qr.clear(); } catch {}
+        html5Qr = null;
+      }
+      $('btn-start-scan').disabled = false;
+      $('btn-stop-scan').classList.add('hidden');
+    }
+
+    // ---------- Filtering, Sorting & Rendering ----------
+    function getFiltered() {
+      const q = $('search-input').value.trim().toLowerCase();
+      const fmt = $('filter-format').value;
+      const sort = currentView === 'list' ? listSortMode : $('sort-by').value;
+
+      const list = albums.filter((a) => {
+        if (fmt && a.format !== fmt) return false;
+        if (q) {
+          const hay = `${a.artist} ${a.title} ${a.barcode} ${a.genre} ${a.label} ${a.notes}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'artist') {
+          const c = (a.artist || '').localeCompare(b.artist || '', 'pl', { sensitivity: 'base' });
+          return c !== 0 ? c : (a.title || '').localeCompare(b.title || '', 'pl', { sensitivity: 'base' });
+        }
+        if (sort === 'title') {
+          const c = (a.title || '').localeCompare(b.title || '', 'pl', { sensitivity: 'base' });
+          return c !== 0 ? c : (a.artist || '').localeCompare(b.artist || '', 'pl', { sensitivity: 'base' });
+        }
+        if (sort === 'year_desc') return releaseDateSortValue(b, 0) - releaseDateSortValue(a, 0);
+        if (sort === 'year_asc') return releaseDateSortValue(a, 99999999) - releaseDateSortValue(b, 99999999);
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+      return list;
+    }
+
+    function firstAlphaBucket(text) {
+      const s = String(text || '').trim();
+      if (!s) return '#';
+      const ch = s.charAt(0).toLocaleUpperCase('pl');
+      return /[A-ZĄĆĘŁŃÓŚŹŻ]/.test(ch) ? ch : '#';
+    }
+
+    function renderCardHtml(a) {
+      const imgUrl = safeImg(a.coverUrl);
+      const isFetching = fetchingIds.has(a.id);
+      const dateLabel = formatReleaseDate(a);
+      const primary = currentView === 'list' && listSortMode === 'artist' ? (a.artist || 'Nieznany wykonawca') : (a.title || 'Bez tytułu');
+      const secondary = currentView === 'list' && listSortMode === 'artist' ? (a.title || 'Bez tytułu') : (a.artist || 'Nieznany wykonawca');
+      return `
+        <article class="card" data-id="${esc(a.id)}" tabindex="0">
+          <div class="cover-box">
+            ${imgUrl
+              ? `<img src="${esc(imgUrl)}" alt="${esc(a.artist)} — ${esc(a.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                 <div class="cover-placeholder" style="display:none;"><span>Brak okładki</span></div>`
+              : `<div class="cover-placeholder">
+                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6">
+                     <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>
+                   </svg>
+                   <span>${isFetching ? 'Szukam...' : 'Brak okładki'}</span>
+                 </div>`
+            }
+            <span class="badge-format">${esc(a.format || 'CD')}</span>
+            ${isFetching ? `<div class="badge-status"><span class="spinner"></span><span>Szukam okładki...</span></div>` : ''}
+          </div>
+          <div class="card-meta">
+            <div class="card-title">${esc(primary)}</div>
+            <div class="card-artist">${esc(secondary)}</div>
+            <div class="card-sub"><span>${esc(dateLabel || '')}</span><span>${esc(a.genre || '')}</span></div>
+          </div>
+          <div class="list-extra">
+            <span class="list-date" title="Data wydania">${esc(dateLabel || '—')}</span>
+            <span class="list-fmt">${esc(a.format || '')}</span>
+          </div>
+        </article>`;
+    }
+
+    let lastRandomAlbumId = '';
+
+    function renderCoverFlow(container, list) {
+      let activeIdx = 0;
+      container.innerHTML = `
+        <div class="coverflow-shell">
+          <div class="coverflow-stage">
+            <div class="coverflow-track" id="cf-track">
+              ${list.map((a, idx) => {
+                const imgUrl = safeImg(a.coverUrl);
+                return `
+                  <div class="cf-item" data-cf-idx="${idx}" data-id="${esc(a.id)}" tabindex="0">
+                    <div class="cf-cover">
+                      ${imgUrl
+                        ? `<img src="${esc(imgUrl)}" alt="${esc(a.artist)} — ${esc(a.title)}" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                           <div class="cover-placeholder" style="display:none;"><span>${esc(a.title)}</span></div>`
+                        : `<div class="cover-placeholder">
+                             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6">
+                               <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>
+                             </svg>
+                             <span>${esc(a.title || 'Brak okładki')}</span>
+                           </div>`}
+                    </div>
+                    <div class="cf-reflection"></div>
+                  </div>`;
+              }).join('')}
+            </div>
+            <div class="coverflow-shelf-bar" aria-hidden="true"></div>
+          </div>
+          <div class="coverflow-meta">
+            <div class="coverflow-title" id="cf-title"></div>
+            <div class="coverflow-artist" id="cf-artist"></div>
+            <div class="coverflow-sub" id="cf-sub"></div>
+            <div class="coverflow-nav-row">
+              <button type="button" class="btn btn-sm" id="cf-prev" aria-label="Poprzednia płyta">←</button>
+              <span class="coverflow-counter" id="cf-counter">1 / ${list.length}</span>
+              <button type="button" class="btn btn-sm" id="cf-next" aria-label="Następna płyta">→</button>
+            </div>
+          </div>
+        </div>`;
+
+      const track = $('cf-track');
+      const items = Array.from(track.querySelectorAll('.cf-item'));
+
+      const updateMeta = (idx) => {
+        const a = list[idx];
+        if (!a) return;
+        activeIdx = idx;
+        $('cf-title').textContent = a.title || 'Bez tytułu';
+        $('cf-artist').textContent = a.artist || 'Nieznany wykonawca';
+        const parts = [formatReleaseDate(a), a.format, a.genre].filter(Boolean);
+        $('cf-sub').textContent = parts.join(' • ');
+        $('cf-counter').textContent = `${idx + 1} / ${list.length}`;
+        $('cf-prev').disabled = idx <= 0;
+        $('cf-next').disabled = idx >= list.length - 1;
+      };
+
+      const applyTransforms = () => {
+        const trackRect = track.getBoundingClientRect();
+        const centerX = trackRect.left + trackRect.width / 2;
+        let closestIdx = 0;
+        let closestDist = Infinity;
+
+        items.forEach((el, idx) => {
+          const rect = el.getBoundingClientRect();
+          const itemCenter = rect.left + rect.width / 2;
+          const offset = (itemCenter - centerX) / (rect.width || 200);
+          const absOff = Math.abs(offset);
+          if (absOff < closestDist) {
+            closestDist = absOff;
+            closestIdx = idx;
+          }
+          const clamped = Math.max(-2.4, Math.min(2.4, offset));
+          const rotY = -clamped * 32;
+          const scale = Math.max(0.76, 1 - absOff * 0.14);
+          const brightness = Math.max(0.68, 1 - absOff * 0.18);
+          el.style.transform = `perspective(920px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          el.style.filter = `brightness(${brightness.toFixed(2)})`;
+          el.style.zIndex = String(Math.max(1, 30 - Math.round(absOff * 6)));
+        });
+
+        updateMeta(closestIdx);
+      };
+
+      const scrollToIdx = (idx) => {
+        const clamped = Math.max(0, Math.min(list.length - 1, idx));
+        const target = items[clamped];
+        if (!target) return;
+        const left = target.offsetLeft - (track.clientWidth - target.clientWidth) / 2;
+        track.scrollTo({ left, behavior: 'smooth' });
+      };
+
+      let rafPending = false;
+      track.addEventListener('scroll', () => {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          applyTransforms();
+        });
+      }, { passive: true });
+
+      items.forEach((el, idx) => {
+        el.onclick = () => {
+          if (idx === activeIdx) openDetail(el.dataset.id);
+          else scrollToIdx(idx);
+        };
+        el.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            if (idx === activeIdx) openDetail(el.dataset.id);
+            else scrollToIdx(idx);
+          }
+        };
+      });
+
+      $('cf-prev').onclick = () => scrollToIdx(activeIdx - 1);
+      $('cf-next').onclick = () => scrollToIdx(activeIdx + 1);
+
+      requestAnimationFrame(() => applyTransforms());
+    }
+
+    function render() {
+      const missing = albums.filter((a) => !safeImg(a.coverUrl)).length;
+      $('missing-count').textContent = missing;
+      $('btn-backfill').classList.toggle('hidden', missing === 0);
+
+      const demos = albums.filter((a) => a.isDemo).length;
+      const withCover = albums.length - missing;
+      const list = getFiltered();
+
+      // Update utility strip & Radar badge visibility
+      updateRadarIndicators();
+
+      // Show alphabetical indicator instead of manual sort select when in Lista view
+      const isList = currentView === 'list';
+      $('sort-by').classList.toggle('hidden', isList);
+      $('list-sort-indicator').classList.toggle('hidden', !isList);
+      $('list-sort-label').textContent = listSortMode === 'artist' ? 'Zespołami' : 'Tytułami';
+
+      // Subtle discography shortcut ONLY when user actively filters to one artist's albums
+      const searchVal = $('search-input').value.trim();
+      let singleArtistName = '';
+      if (searchVal && list.length > 0) {
+        const uniq = new Set(list.map((a) => normalizeArtistName(a.artist)).filter(Boolean));
+        if (uniq.size === 1) singleArtistName = list[0].artist.trim();
+      }
+
+      $('stats-strip').innerHTML = `
+        <span>Łącznie: <strong>${albums.length}</strong></span>
+        <span>Z okładką: <strong>${withCover}</strong></span>
+        <span>Bez okładki: <strong>${missing}</strong></span>
+        ${list.length !== albums.length ? `<span>Widoczne: <strong>${list.length}</strong></span>` : ''}
+        ${singleArtistName ? `<button class="disco-inline-link" id="inline-open-disco" type="button">Dyskografia: ${esc(singleArtistName)} →</button>` : ''}
+        ${demos ? `<button class="demo-banner" id="inline-clear-demo" type="button">Przykładowe płyty: ${demos} • Usuń</button>` : ''}
+      `;
+      const inlineClear = $('inline-clear-demo');
+      if (inlineClear) inlineClear.onclick = clearDemos;
+      const inlineDisco = $('inline-open-disco');
+      if (inlineDisco) inlineDisco.onclick = () => openArtistDiscographyInTab(singleArtistName);
+
+      document.querySelectorAll('.view-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.view === currentView);
+      });
+
+      const container = $('albums-container');
+      container.className = `grid grid-${currentView}`;
+
+      if (list.length === 0) {
+        container.className = '';
+        container.innerHTML = `<div class="empty">
+          <h3>${albums.length ? 'Brak wyników dla wybranych filtrów' : 'Twoja Płytoteka jest pusta'}</h3>
+          <p>${albums.length ? 'Zmień wyszukiwaną frazę albo wybierz wszystkie nośniki.' : 'Kliknij „+ Dodaj”, aby zeskanować kod kreskowy lub wyszukać pierwszy album.'}</p>
+        </div>`;
+        return;
+      }
+
+      if (currentView === 'coverflow') {
+        container.className = '';
+        renderCoverFlow(container, list);
+        return;
+      }
+
+      if (isList) {
+        let htmlOut = '';
+        let lastLetter = '';
+        for (const a of list) {
+          const keyField = listSortMode === 'artist' ? a.artist : a.title;
+          const letter = firstAlphaBucket(keyField);
+          if (letter !== lastLetter) {
+            htmlOut += `<div class="list-alpha-head">${esc(letter)}</div>`;
+            lastLetter = letter;
+          }
+          htmlOut += renderCardHtml(a);
+        }
+        container.innerHTML = htmlOut;
+      } else {
+        container.innerHTML = list.map(renderCardHtml).join('');
+      }
+
+      container.querySelectorAll('.card').forEach((card) => {
+        card.onclick = () => openDetail(card.dataset.id);
+        card.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(card.dataset.id); } };
+      });
+    }
+
+    // ---------- Floating Add Button visibility on scroll ----------
+    function updateFabVisibility() {
+      const fab = $('fab-add');
+      if (!fab) return;
+      const shouldShow = activeTab === 'collection' && window.scrollY > 90;
+      fab.classList.toggle('visible', shouldShow);
+    }
+    window.addEventListener('scroll', updateFabVisibility, { passive: true });
+    window.addEventListener('resize', updateFabVisibility, { passive: true });
+
+    // ---------- Modals ----------
+    function openModal(id) { $(id).classList.remove('hidden'); }
+    function closeModal(id) {
+      $(id).classList.add('hidden');
+      if (id === 'modal-add') stopScanner();
+    }
+
+    document.querySelectorAll('[data-close]').forEach((btn) => {
+      btn.onclick = () => closeModal(btn.dataset.close);
+    });
+    document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+      bg.addEventListener('click', (e) => { if (e.target === bg) closeModal(bg.id); });
+    });
+
+    // Add tabs (ONLY barcode & search)
+    document.querySelectorAll('[data-add-tab]').forEach((tab) => {
+      tab.onclick = () => {
+        const target = tab.dataset.addTab;
+        document.querySelectorAll('[data-add-tab]').forEach((t) => t.classList.toggle('active', t === tab));
+        ['barcode', 'search'].forEach((name) => {
+          $('tab-' + name).classList.toggle('hidden', name !== target);
+        });
+        if (target !== 'barcode') stopScanner();
+      };
+    });
+
+    function renderResultCards(el, items) {
+      if (!items.length) {
+        el.innerHTML = `<div class="note-box">Nie znaleziono pasujących wydań. Spróbuj wyszukać inaczej w zakładce „Wyszukaj”.</div>`;
+        return;
+      }
+      el.innerHTML = items.map((it, i) => `
+        <div class="result-item">
+          ${safeImg(it.coverUrl)
+            ? `<img src="${esc(it.coverUrl)}" alt="" onerror="this.style.visibility='hidden'" />`
+            : `<div class="result-thumb"></div>`}
+          <div class="result-info">
+            <strong>${esc(it.title)}</strong>
+            <span>${esc(it.artist)}${formatReleaseDate(it) ? ' • ' + esc(formatReleaseDate(it)) : ''} • ${esc(it.source)}</span>
+          </div>
+          <button class="btn btn-primary btn-sm" data-pick="${i}">Dodaj</button>
+        </div>`).join('');
+      el.querySelectorAll('[data-pick]').forEach((b) => {
+        b.onclick = async () => {
+          const chosen = items[Number(b.dataset.pick)];
+          const normDate = normalizeReleaseDate(chosen.releaseDate || chosen.year || '');
+          const newAlb = {
+            id: uid(), artist: chosen.artist, title: chosen.title,
+            year: extractYear(normDate, chosen.year), releaseDate: normDate,
+            format: chosen.format || 'CD', genre: chosen.genre || '', status: 'W kolekcji',
+            barcode: chosen.barcode || '', label: chosen.label || '', notes: '',
+            coverUrl: safeImg(chosen.coverUrl), createdAt: Date.now(), isDemo: false
+          };
+          albums.push(newAlb);
+          await dbPut(newAlb);
+          render();
+          toast(`Dodano: ${newAlb.title} — gotowe na kolejną płytę`);
+          if (!newAlb.coverUrl) {
+            autoFetchCoverForAlbum(newAlb.id);
+          }
+          // Stay in Add modal for rapid-fire batch adding
+          if (!$('tab-barcode').classList.contains('hidden')) {
+            $('barcode-manual').value = '';
+            $('barcode-results').innerHTML = '';
+            $('barcode-diag').classList.add('hidden');
+            startScanner();
+          } else {
+            $('catalog-query').value = '';
+            $('catalog-results').innerHTML = '';
+            $('catalog-query').focus();
+          }
+        };
+      });
+    }
+
+    async function runBarcodeLookup(code) {
+      const clean = String(code || '').replace(/\D/g, '');
+      const box = $('barcode-results');
+      const diagEl = $('barcode-diag');
+      if (!clean) {
+        box.innerHTML = `<div class="note-box">Wpisz cyfry kodu kreskowego (EAN / UPC).</div>`;
+        diagEl.classList.add('hidden');
+        return;
+      }
+      box.innerHTML = `<div class="note-box"><span class="spinner"></span> Szukam kodu ${esc(clean)} w katalogach (iTunes${loadApiCfg().discogsToken ? ', Discogs' : ''})...</div>`;
+      diagEl.classList.add('hidden');
+      const res = await searchByBarcode(clean);
+      diagEl.textContent = 'Diagnostyka: ' + res.diag.join(' • ');
+      diagEl.className = 'diag-line ' + (res.items.length ? 'diag-ok' : (res.hadError ? 'diag-err' : ''));
+      diagEl.classList.remove('hidden');
+      if (!res.items.length && res.hadError) {
+        box.innerHTML = `<div class="note-box">Nie udało się połączyć z częścią katalogów (szczegóły wyżej). Sprawdź internet lub użyj zakładki <strong>Wyszukaj</strong>.</div>`;
+        return;
+      }
+      renderResultCards(box, res.items);
+    }
+
+    async function runCatalogSearch() {
+      const q = $('catalog-query').value.trim();
+      if (!q) return;
+      const box = $('catalog-results');
+      box.innerHTML = `<div class="note-box"><span class="spinner"></span> Przeszukuję katalogi...</div>`;
+      const items = await searchCatalog(q);
+      renderResultCards(box, items);
+    }
+
+    // Detail modal
+    function updateDetailCoverPreview(url) {
+      const safe = safeImg(url);
+      $('d-cover-preview').innerHTML = safe
+        ? `<img src="${esc(safe)}" alt="" />`
+        : `<div class="cover-placeholder"><span>Brak okładki</span></div>`;
+    }
+
+    function openDetail(id) {
+      const alb = albums.find((a) => a.id === id);
+      if (!alb) return;
+      activeDetailId = id;
+      currentDetailDiscoArtist = alb.artist || '';
+      $('detail-modal-sub').textContent = `${alb.artist || ''} ${alb.title ? '— ' + alb.title : ''}`.trim();
+      $('d-artist').value = alb.artist || '';
+      $('d-title').value = alb.title || '';
+      $('d-release-date').value = normalizeReleaseDate(alb.releaseDate || alb.year || '');
+      $('d-format').value = alb.format || 'CD';
+      $('d-genre').value = alb.genre || '';
+      $('d-status').value = alb.status || 'W kolekcji';
+      $('d-barcode').value = alb.barcode || '';
+      $('d-label').value = alb.label || '';
+      $('d-cover').value = alb.coverUrl || '';
+      $('d-notes').value = alb.notes || '';
+      $('d-candidates-wrap').classList.add('hidden');
+      $('d-candidates').innerHTML = '';
+      updateDetailCoverPreview(alb.coverUrl);
+      switchDetailTab('info');
+      openModal('modal-detail');
+    }
+
+    $('d-cover').oninput = () => updateDetailCoverPreview($('d-cover').value);
+    $('btn-clear-cover').onclick = () => { $('d-cover').value = ''; updateDetailCoverPreview(''); };
+
+    $('d-cover-file').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file);
+        $('d-cover').value = dataUrl;
+        updateDetailCoverPreview(dataUrl);
+        toast('Załadowano zdjęcie okładki — kliknij Zapisz zmiany.');
+      } catch {
+        toast('Nie udało się odczytać obrazu.');
+      }
+      e.target.value = '';
+    };
+
+    $('btn-find-candidates').onclick = async () => {
+      const btn = $('btn-find-candidates');
+      btn.disabled = true;
+      btn.textContent = 'Szukam...';
+      const wrap = $('d-candidates-wrap');
+      const grid = $('d-candidates');
+      wrap.classList.remove('hidden');
+      grid.innerHTML = `<div style="font-size:12px; color:var(--muted);"><span class="spinner"></span> Pobieram propozycje...</div>`;
+      const probe = {
+        artist: $('d-artist').value.trim(),
+        title: $('d-title').value.trim(),
+        barcode: $('d-barcode').value.trim()
+      };
+      const cands = await findBestCover(probe, true);
+      if (!cands.length) {
+        grid.innerHTML = `<div style="font-size:12px; color:var(--muted);">Nie znaleziono okładek. Możesz wkleić link lub dodać zdjęcie.</div>`;
+      } else {
+        grid.innerHTML = cands.map((c, i) => `
+          <button type="button" class="candidate-card" data-cand="${i}">
+            <img src="${esc(c.url)}" alt="" />
+            <span>${esc(c.label)}</span>
+          </button>`).join('');
+        grid.querySelectorAll('[data-cand]').forEach((b) => {
+          b.onclick = () => {
+            const url = cands[Number(b.dataset.cand)].url;
+            $('d-cover').value = url;
+            updateDetailCoverPreview(url);
+            toast('Wybrano okładkę — kliknij Zapisz zmiany.');
+          };
+        });
+      }
+      btn.disabled = false;
+      btn.textContent = 'Szukaj okładki w sieci';
+    };
+
+    $('btn-save-detail').onclick = async () => {
+      const alb = albums.find((a) => a.id === activeDetailId);
+      if (!alb) return;
+      alb.artist = $('d-artist').value.trim();
+      alb.title = $('d-title').value.trim();
+      const rawDate = $('d-release-date').value.trim();
+      const normDate = normalizeReleaseDate(rawDate);
+      if (rawDate && !normDate) {
+        toast('Wpisz datę jako RRRR-MM-DD, DD.MM.RRRR lub sam rok (np. 1997).');
+        return;
+      }
+      alb.releaseDate = normDate;
+      alb.year = extractYear(normDate);
+      alb.format = $('d-format').value;
+      alb.genre = $('d-genre').value.trim();
+      alb.status = $('d-status').value;
+      alb.barcode = $('d-barcode').value.trim();
+      alb.label = $('d-label').value.trim();
+      alb.coverUrl = safeImg($('d-cover').value);
+      alb.notes = $('d-notes').value.trim();
+      await dbPut(alb);
+      closeModal('modal-detail');
+      render();
+      toast('Zapisano zmiany.');
+    };
+
+    $('btn-delete-album').onclick = async () => {
+      if (!activeDetailId) return;
+      if (!confirm('Usunąć ten album z kolekcji?')) return;
+      await dbDelete(activeDetailId);
+      albums = albums.filter((a) => a.id !== activeDetailId);
+      activeDetailId = null;
+      closeModal('modal-detail');
+      render();
+      toast('Usunięto album.');
+    };
+
+    // ---------- Backfill Modal ----------
+    function openBackfill() {
+      const missing = albums.filter((a) => !safeImg(a.coverUrl));
+      $('backfill-summary').textContent = missing.length
+        ? `Znaleziono ${missing.length} ${missing.length === 1 ? 'album' : 'albumy/albumów'} bez okładki. Pobieranie korzysta z katalogów iTunes oraz Discogs (jeśli dodano token).`
+        : 'Wszystkie albumy mają już okładki.';
+      $('backfill-bar').style.width = '0%';
+      $('backfill-log').innerHTML = '';
+      $('btn-backfill-start').disabled = missing.length === 0 || backfillRunning;
+      $('btn-backfill-stop').disabled = !backfillRunning;
+      openModal('modal-backfill');
+    }
+
+    function addLog(msg, cls = '') {
+      const div = document.createElement('div');
+      if (cls) div.className = cls;
+      div.textContent = msg;
+      $('backfill-log').appendChild(div);
+      $('backfill-log').scrollTop = $('backfill-log').scrollHeight;
+    }
+
+    async function runBackfill(targetIds = null) {
+      if (backfillRunning) return;
+      const targets = targetIds
+        ? albums.filter((a) => targetIds.includes(a.id) && !safeImg(a.coverUrl))
+        : albums.filter((a) => !safeImg(a.coverUrl));
+      if (!targets.length) return;
+
+      backfillRunning = true;
+      backfillStop = false;
+      $('btn-backfill-start').disabled = true;
+      $('btn-backfill-stop').disabled = false;
+      let found = 0;
+
+      for (let i = 0; i < targets.length; i++) {
+        if (backfillStop) { addLog('Przerwano przez użytkownika.', 'log-miss'); break; }
+        const alb = targets[i];
+        $('backfill-summary').textContent = `Przetwarzam ${i + 1}/${targets.length}: ${alb.artist} — ${alb.title}`;
+        fetchingIds.add(alb.id);
+        render();
+        const url = await findBestCover(alb, false);
+        fetchingIds.delete(alb.id);
+        if (url) {
+          alb.coverUrl = url;
+          await dbPut(alb);
+          found++;
+          addLog(`✓ ${alb.artist} — ${alb.title}`, 'log-ok');
+        } else {
+          addLog(`• Nie znaleziono: ${alb.artist} — ${alb.title}`, 'log-miss');
+        }
+        $('backfill-bar').style.width = `${Math.round(((i + 1) / targets.length) * 100)}%`;
+        render();
+      }
+
+      backfillRunning = false;
+      $('btn-backfill-start').disabled = albums.filter((a) => !safeImg(a.coverUrl)).length === 0;
+      $('btn-backfill-stop').disabled = true;
+      $('backfill-summary').textContent = `Zakończono. Pobrano okładek: ${found} z ${targets.length}.`;
+    }
+
+    // ---------- Export / Import ----------
+    let pendingBackup = null;
+
+    function triggerAnchorDownload(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function openBackupModal(content, filename, type) {
+      pendingBackup = { content, filename, type };
+      $('backup-modal-title').textContent = `Kopia zapasowa (${filename})`;
+      $('backup-text').value = content;
+      openModal('modal-backup');
+    }
+
+    async function downloadBlob(content, filename, type) {
+      if (isNativeApp) {
+        try {
+          const file = new File([content], filename, { type });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: filename });
+            return 'shared';
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return 'cancelled';
+        }
+        openBackupModal(content, filename, type);
+        return 'modal';
+      }
+      triggerAnchorDownload(content, filename, type);
+      return 'downloaded';
+    }
+
+    function csvCell(v) {
+      let s = String(v ?? '');
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return `"${s.replace(/"/g, '""')}"`;
+    }
+
+    async function exportJSON() {
+      const date = new Date().toISOString().slice(0, 10);
+      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
+      if (res === 'downloaded') toast('Wyeksportowano kopię JSON.');
+      else if (res === 'shared') toast('Udostępniono kopię JSON.');
+    }
+
+    async function exportCSV() {
+      const cols = ['artist', 'title', 'year', 'releaseDate', 'format', 'genre', 'status', 'barcode', 'label', 'coverUrl', 'notes'];
+      const lines = [cols.join(',')];
+      for (const a of albums) lines.push(cols.map((c) => csvCell(a[c])).join(','));
+      const date = new Date().toISOString().slice(0, 10);
+      const res = await downloadBlob('\uFEFF' + lines.join('\r\n'), `plytoteka-${date}.csv`, 'text/csv;charset=utf-8');
+      if (res === 'downloaded') toast('Wyeksportowano plik CSV.');
+      else if (res === 'shared') toast('Udostępniono plik CSV.');
+    }
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cell = '', inQuotes = false;
+      const src = text.replace(/^\uFEFF/, '');
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (inQuotes) {
+          if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++; }
+          else if (ch === '"') inQuotes = false;
+          else cell += ch;
+        } else {
+          if (ch === '"') inQuotes = true;
+          else if (ch === ',') { row.push(cell); cell = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && src[i + 1] === '\n') i++;
+            row.push(cell); cell = '';
+            if (row.some((c) => c.trim() !== '')) rows.push(row);
+            row = [];
+          } else cell += ch;
+        }
+      }
+      if (cell !== '' || row.length) { row.push(cell); if (row.some((c) => c.trim() !== '')) rows.push(row); }
+      if (rows.length < 2) return [];
+      const headers = rows[0].map((h) => h.trim());
+      return rows.slice(1).map((r) => {
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
+        return obj;
+      });
+    }
+
+    async function handleImport(file) {
+      if (!file) return;
+      const text = await file.text();
+      let incoming = [];
+      try {
+        if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{') || text.trim().startsWith('[')) {
+          const parsed = JSON.parse(text);
+          incoming = Array.isArray(parsed) ? parsed : (parsed.albums || []);
+        } else {
+          incoming = parseCSV(text);
+        }
+      } catch {
+        toast('Nieprawidłowy format pliku importu.');
+        return;
+      }
+
+      const existingKeys = new Set(albums.map(normKey));
+      const addedMissingIds = [];
+      let added = 0, skipped = 0;
+      for (const raw of incoming) {
+        const alb = {
+          id: uid(),
+          artist: String(raw.artist || '').trim(),
+          title: String(raw.title || '').trim(),
+          releaseDate: normalizeReleaseDate(raw.releaseDate || raw.year || ''),
+          year: extractYear(raw.releaseDate || raw.year, raw.year),
+          format: raw.format || 'CD',
+          genre: String(raw.genre || '').trim(),
+          status: raw.status || 'W kolekcji',
+          barcode: String(raw.barcode || '').trim(),
+          label: String(raw.label || '').trim(),
+          notes: String(raw.notes || '').trim(),
+          coverUrl: safeImg(raw.coverUrl || ''),
+          createdAt: Date.now() + added,
+          isDemo: false
+        };
+        if (!alb.artist && !alb.title) { skipped++; continue; }
+        const key = normKey(alb);
+        if (existingKeys.has(key)) { skipped++; continue; }
+        existingKeys.add(key);
+        albums.push(alb);
+        await dbPut(alb);
+        added++;
+        if (!alb.coverUrl) addedMissingIds.push(alb.id);
+      }
+
+      renderMoreView();
+      switchMainTab('collection');
+      toast(`Zaimportowano: ${added} (pominięto duplikaty/błędne: ${skipped})`);
+      if (addedMissingIds.length && $('import-autofetch').checked) {
+        openBackfill();
+        runBackfill(addedMissingIds);
+      }
+    }
+
+    async function clearDemos() {
+      const demos = albums.filter((a) => a.isDemo);
+      if (!demos.length) { toast('Brak przykładowych wydań.'); return; }
+      for (const d of demos) await dbDelete(d.id);
+      albums = albums.filter((a) => !a.isDemo);
+      localStorage.setItem(SEED_KEY, '1');
+      render();
+      if (activeTab === 'more') renderMoreView();
+      toast('Usunięto przykładowe płyty.');
+    }
+
+    function syncListSortButtons() {
+      document.querySelectorAll('[data-theme-choice]').forEach((b) => {
+      b.onclick = () => {
+        const next = b.dataset.themeChoice === 'light' ? 'light' : 'dark';
+        try { localStorage.setItem(THEME_KEY, next); } catch {}
+        applyTheme(next);
+        toast(next === 'light' ? 'Ustawiono białe tło.' : 'Ustawiono ciemne tło.');
+      };
+    });
+
+    document.querySelectorAll('[data-list-sort]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.listSort === listSortMode);
+      });
+    }
+
+    function populateSettingsInputs() {
+      const cfg = loadApiCfg();
+      $('cfg-discogs-token').value = cfg.discogsToken || '';
+      syncListSortButtons();
+      applyTheme(currentTheme);
+    }
+
+    function renderMoreView() {
+      const formats = {};
+      for (const a of albums) formats[a.format || 'Inne'] = (formats[a.format || 'Inne'] || 0) + 1;
+      const fmtText = Object.entries(formats).map(([k, v]) => `${k}: <strong>${v}</strong>`).join(' • ') || 'Brak danych';
+      const missing = albums.filter((a) => !safeImg(a.coverUrl)).length;
+      $('menu-stats').innerHTML = `
+        <strong>Statystyki kolekcji</strong><br/>
+        Albumów łącznie: <strong>${albums.length}</strong> • Bez okładki: <strong>${missing}</strong><br/>
+        Wykonawców: <strong>${getOwnedArtistMap().size}</strong> • Nośniki: ${fmtText}
+      `;
+      populateSettingsInputs();
+      updateRadarIndicators();
+    }
+
+    // ---------- Event Wiring ----------
+    function openAddModal() {
+      // Reset to Kod tab and auto-launch camera immediately
+      document.querySelectorAll('[data-add-tab]').forEach((t) => {
+        t.classList.toggle('active', t.dataset.addTab === 'barcode');
+      });
+      $('tab-barcode').classList.remove('hidden');
+      $('tab-search').classList.add('hidden');
+      $('barcode-manual').value = '';
+      $('barcode-results').innerHTML = '';
+      $('barcode-diag').classList.add('hidden');
+      openModal('modal-add');
+    }
+
+    $('btn-add').onclick = openAddModal;
+    $('fab-add').onclick = openAddModal;
+    $('btn-backfill').onclick = openBackfill;
+    $('btn-radar-strip').onclick = () => switchMainTab('radar');
+    $('btn-disco-back').onclick = () => {
+      activeDiscoArtist = '';
+      $('disco-detail-pane').classList.add('hidden');
+      $('disco-list-pane').classList.remove('hidden');
+      renderArtistPickerList();
+    };
+    document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+      btn.onclick = () => {
+        if (btn.dataset.navTab === 'discographies' && activeTab === 'discographies' && activeDiscoArtist) {
+          activeDiscoArtist = '';
+        }
+        switchMainTab(btn.dataset.navTab);
+      };
+    });
+    $('artist-picker-search').addEventListener('input', renderArtistPickerList);
+    $('btn-radar-scan').onclick = () => runRadarScan(false);
+    $('btn-radar-stop').onclick = () => { radarStop = true; };
+    $('btn-radar-restore').onclick = () => {
+      radarState.dismissedIds = [];
+      saveRadarState();
+      renderRadarView();
+      updateRadarIndicators();
+      toast('Przywrócono ukryte pozycje w Radarze premier.');
+    };
+    $('radar-autocheck').onchange = () => {
+      radarState.autoCheck = $('radar-autocheck').checked;
+      saveRadarState();
+    };
+    $('radar-studio-only').onchange = () => {
+      radarState.studioOnly = $('radar-studio-only').checked;
+      saveRadarState();
+      renderRadarView();
+      updateRadarIndicators();
+    };
+    $('radar-window').onchange = () => {
+      radarState.recentMonths = Number($('radar-window').value);
+      saveRadarState();
+      renderRadarView();
+      updateRadarIndicators();
+    };
+    document.querySelectorAll('[data-detail-tab]').forEach((t) => {
+      t.onclick = () => switchDetailTab(t.dataset.detailTab);
+    });
+    $('btn-close-backfill').onclick = () => closeModal('modal-backfill');
+    $('btn-backfill-start').onclick = () => runBackfill();
+    $('btn-backfill-stop').onclick = () => { backfillStop = true; };
+    $('btn-start-scan').onclick = startScanner;
+    $('btn-stop-scan').onclick = stopScanner;
+    $('btn-lookup-barcode').onclick = () => runBarcodeLookup($('barcode-manual').value);
+    $('barcode-manual').onkeydown = (e) => { if (e.key === 'Enter') runBarcodeLookup($('barcode-manual').value); };
+    $('btn-catalog-search').onclick = runCatalogSearch;
+    $('catalog-query').onkeydown = (e) => { if (e.key === 'Enter') runCatalogSearch(); };
+
+    document.querySelectorAll('[data-list-sort]').forEach((b) => {
+      b.onclick = () => {
+        listSortMode = b.dataset.listSort === 'title' ? 'title' : 'artist';
+        localStorage.setItem(LIST_SORT_KEY, listSortMode);
+        syncListSortButtons();
+        render();
+        toast(listSortMode === 'artist' ? 'Lista: alfabetycznie zespołami (A–Z)' : 'Lista: alfabetycznie tytułami (A–Z)');
+      };
+    });
+
+    $('btn-save-settings').onclick = () => {
+      saveApiCfg({ discogsToken: $('cfg-discogs-token').value.trim() });
+      toast('Zapisano token Discogs lokalnie na urządzeniu.');
+    };
+    $('btn-clear-keys').onclick = () => {
+      localStorage.removeItem(CFG_KEY);
+      populateSettingsInputs();
+      toast('Wyczyszczono token Discogs.');
+    };
+
+    let diceTimer = null;
+    let dicePickedAlbum = null;
+
+    const showDiceAlbum = (a) => {
+      const imgUrl = safeImg(a.coverUrl);
+      const imgEl = $('dice-cover-img');
+      const phEl = $('dice-cover-ph');
+      if (imgUrl) {
+        imgEl.src = imgUrl;
+        imgEl.style.display = 'block';
+        phEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        phEl.style.display = 'flex';
+        phEl.innerHTML = `<span>${esc(a.title || 'Brak okładki')}</span>`;
+      }
+      $('dice-title').textContent = a.title || 'Bez tytułu';
+      $('dice-artist').textContent = a.artist || 'Nieznany wykonawca';
+      const ed = [a.country, a.edition, a.catno, a.format].filter(Boolean).join(' • ');
+      $('dice-edition').textContent = ed;
+    };
+
+    const runDiceAnimation = () => {
+      if (!albums.length) { toast('Kolekcja jest pusta.'); return; }
+      if (diceTimer) { clearTimeout(diceTimer); diceTimer = null; }
+      const pool = albums.length > 1 ? albums.filter((a) => a.id !== lastRandomAlbumId) : albums;
+      const finalPick = pool[Math.floor(Math.random() * pool.length)];
+      lastRandomAlbumId = finalPick.id;
+      dicePickedAlbum = finalPick;
+
+      openModal('modal-dice');
+      $('dice-status').textContent = 'Kręcę okładkami...';
+      $('btn-dice-open').disabled = true;
+      $('btn-dice-reroll').disabled = true;
+
+      const steps = albums.length === 1 ? 1 : 12;
+      let step = 0;
+      const tick = () => {
+        step++;
+        const box = $('dice-cover-box');
+        if (step < steps) {
+          const rand = albums[Math.floor(Math.random() * albums.length)];
+          showDiceAlbum(rand);
+          box.style.transform = `scale(0.96) rotate(${(step % 2 === 0 ? 2 : -2)}deg)`;
+          const delay = 65 + step * step * 6;
+          diceTimer = setTimeout(tick, delay);
+        } else {
+          showDiceAlbum(finalPick);
+          box.style.transform = 'scale(1.02) rotate(0deg)';
+          setTimeout(() => { box.style.transform = 'scale(1) rotate(0deg)'; }, 180);
+          $('dice-status').textContent = 'Wybrano na dziś';
+          $('btn-dice-open').disabled = false;
+          $('btn-dice-reroll').disabled = false;
+        }
+      };
+      tick();
+    };
+
+    $('btn-random-album').onclick = runDiceAnimation;
+    $('btn-dice-reroll').onclick = runDiceAnimation;
+    $('btn-dice-open').onclick = () => {
+      if (!dicePickedAlbum) return;
+      const id = dicePickedAlbum.id;
+      closeModal('modal-dice');
+      openDetail(id);
+    };
+    $('close-dice').onclick = () => {
+      if (diceTimer) { clearTimeout(diceTimer); diceTimer = null; }
+      closeModal('modal-dice');
+    };
+
+    // SAF bridge (Android WebView window.PlytotekaSAF with browser fallback)
+    const safSave = async (filename, mimeType, content) => {
+      if (window.PlytotekaSAF && typeof window.PlytotekaSAF.saveFile === 'function') {
+        try {
+          window.PlytotekaSAF.saveFile(filename, mimeType, content);
+          toast('Otwarto okno zapisu SAF...');
+          return;
+        } catch {}
+      }
+      await downloadBlob(content, filename, mimeType);
+      toast('Użyto standardowego zapisu pliku.');
+    };
+
+    $('btn-saf-save-json').onclick = () => {
+      const date = new Date().toISOString().slice(0, 10);
+      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9', exportedAt: new Date().toISOString(), albums }, null, 2);
+      safSave(`plytoteka-${date}.json`, 'application/json', payload);
+    };
+
+    $('btn-saf-save-csv').onclick = () => {
+      const date = new Date().toISOString().slice(0, 10);
+      const headers = ['artist','title','releaseDate','year','format','country','edition','catno','genre','label','barcode','rating','status','notes','coverUrl'];
+      const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = [headers.join(',')].concat(albums.map((a) => headers.map((h) => escCsv(a[h])).join(',')));
+      safSave(`plytoteka-${date}.csv`, 'text/csv', rows.join('\n'));
+    };
+
+    $('btn-saf-open').onclick = () => {
+      if (window.PlytotekaSAF && typeof window.PlytotekaSAF.openFile === 'function') {
+        window.PlytotekaSAF.openFile();
+        toast('Wybierz plik kopii zapasowej...');
+      } else {
+        $('import-file').click();
+      }
+    };
+
+    window.__plytotekaSafImported = async (filename, text) => {
+      if (!text) { toast('Plik jest pusty.'); return; }
+      const mime = (filename || '').toLowerCase().endsWith('.csv') ? 'text/csv' : 'application/json';
+      const fakeFile = new File([text], filename || 'backup.json', { type: mime });
+      await handleImport(fakeFile);
+    };
+
+    $('btn-torch-scan').onclick = async () => {
+      if (!html5Qr) return;
+      const btn = $('btn-torch-scan');
+      const nextOn = btn.dataset.torch !== 'on';
+      try {
+        await html5Qr.applyVideoConstraints({ advanced: [{ torch: nextOn }] });
+        btn.dataset.torch = nextOn ? 'on' : 'off';
+        btn.textContent = nextOn ? 'Latarka: wł.' : 'Latarka: wył.';
+      } catch {
+        toast('Latarka nie jest obsługiwana przez ten aparat.');
+      }
+    };
+
+    $('scanner-reader').onclick = async () => {
+      if (!html5Qr) return;
+      try {
+        await html5Qr.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        toast('Doostrzanie...');
+      } catch {}
+    };
+
+    const copyTextSafe = async (txt, label) => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+          toast(`Skopiowano ${label} do schowka.`);
+          return;
+        }
+      } catch {}
+      const ta = $('backup-paste-area');
+      ta.value = txt;
+      ta.focus();
+      ta.select();
+      try { document.execCommand('copy'); toast(`Skopiowano ${label}.`); }
+      catch { toast('Zaznaczono tekst w polu poniżej — skopiuj ręcznie.'); }
+    };
+
+    $('btn-copy-json').onclick = () => {
+      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9', exportedAt: new Date().toISOString(), albums }, null, 2);
+      copyTextSafe(payload, 'JSON');
+    };
+
+    $('btn-copy-csv').onclick = () => {
+      const headers = ['artist','title','releaseDate','year','format','genre','label','barcode','rating','status','notes','coverUrl'];
+      const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+      const rows = [headers.join(',')].concat(
+        albums.map((a) => headers.map((h) => escCsv(a[h])).join(','))
+      );
+      copyTextSafe(rows.join('\n'), 'CSV');
+    };
+
+    $('btn-clear-paste').onclick = () => {
+      $('backup-paste-area').value = '';
+    };
+
+    $('btn-import-pasted').onclick = async () => {
+      const raw = String($('backup-paste-area').value || '').trim();
+      if (!raw) { toast('Wklej najpierw tekst JSON lub CSV.'); return; }
+      const mime = (raw.startsWith('{') || raw.startsWith('[')) ? 'application/json' : 'text/csv';
+      const ext = mime === 'application/json' ? 'import.json' : 'import.csv';
+      try {
+        const fakeFile = new File([raw], ext, { type: mime });
+        await handleImport(fakeFile);
+      } catch {
+        toast('Nie udało się odczytać wklejonego tekstu.');
+      }
+    };
+
+        document.querySelectorAll('[data-theme-opt]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.themeOpt === currentTheme);
+      btn.onclick = () => {
+        applyTheme(btn.dataset.themeOpt);
+        toast(`Motyw: ${btn.textContent.trim()}`);
+      };
+    });
+
+        $('btn-export-json').onclick = exportJSON;
+    $('btn-export-csv').onclick = exportCSV;
+    $('btn-backup-download').onclick = () => {
+      if (!pendingBackup) return;
+      triggerAnchorDownload(pendingBackup.content, pendingBackup.filename, pendingBackup.type);
+      toast('Wysłano żądanie pobrania pliku.');
+    };
+    $('btn-backup-copy').onclick = async () => {
+      const txt = $('backup-text').value;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(txt);
+        } else {
+          $('backup-text').select();
+          document.execCommand('copy');
+        }
+        toast('Skopiowano kopię do schowka.');
+      } catch {
+        $('backup-text').select();
+        toast('Zaznaczono tekst — użyj Kopiuj.');
+      }
+    };
+    $('btn-clear-demo').onclick = clearDemos;
+    $('import-file').onchange = (e) => { handleImport(e.target.files?.[0]); e.target.value = ''; };
+
+    ['search-input', 'filter-format', 'sort-by'].forEach((id) => {
+      $(id).addEventListener('input', render);
+      $(id).addEventListener('change', render);
+    });
+
+    document.querySelectorAll('.view-pill').forEach((p) => {
+      p.onclick = () => {
+        currentView = ALLOWED_VIEWS.includes(p.dataset.view) ? p.dataset.view : 'standard';
+        localStorage.setItem('plytoteka_view', currentView);
+        render();
+      };
+    });
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('btn-install').classList.remove('hidden');
+      render();
+    });
+    $('btn-install').onclick = async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res.outcome === 'accepted') $('btn-install').classList.add('hidden');
+      deferredInstallPrompt = null;
+      render();
+    };
+    window.addEventListener('appinstalled', () => {
+      $('btn-install').classList.add('hidden');
+      toast('Płytoteka została zainstalowana!');
+      render();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        let closedModal = false;
+        ['modal-backup', 'modal-detail', 'modal-add', 'modal-backfill'].forEach((id) => {
+          if (!$(id).classList.contains('hidden')) { closeModal(id); closedModal = true; }
+        });
+        if (!closedModal && activeTab === 'discographies' && activeDiscoArtist) {
+          activeDiscoArtist = '';
+          $('disco-detail-pane').classList.add('hidden');
+          $('disco-list-pane').classList.remove('hidden');
+          renderArtistPickerList();
+        }
+      }
+    });
+
+    // ---------- Service Worker & Init ----------
+    const isNativeApp = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+    if ('serviceWorker' in navigator && window.isSecureContext && !isNativeApp) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    async function init() {
+      await openDB();
+      albums = await dbGetAll();
+      if (!albums.length && !localStorage.getItem(SEED_KEY)) {
+        for (const d of DEMO_ALBUMS) {
+          albums.push({ ...d });
+          await dbPut({ ...d });
+        }
+        localStorage.setItem(SEED_KEY, '1');
+      }
+      $('sync-status').textContent = isNativeApp ? 'Baza w telefonie (offline)' : (useLS ? 'Baza lokalna (localStorage)' : 'Baza lokalna (IndexedDB • offline)');
+      applyTheme(currentTheme);
+      populateSettingsInputs();
+      render();
+      updateFabVisibility();
+      // Silent in-app Radar Premier check (max once per 24h, NO OS push notifications)
+      if (radarState.autoCheck && albums.length > 0 && navigator.onLine !== false && (Date.now() - radarState.lastChecked > RADAR_INTERVAL_MS)) {
+        setTimeout(() => { runRadarScan(true); }, 1800);
+      }
+    }
+    init();
+  })();
+  </script>
+</body>
+</html>

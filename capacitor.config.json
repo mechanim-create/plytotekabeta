@@ -1,0 +1,11 @@
+{
+  "appId": "pl.plytoteka.app",
+  "appName": "Płytoteka",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#0c0c0e"
+  }
+}
