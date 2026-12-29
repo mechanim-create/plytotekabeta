@@ -3,20 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" id="meta-theme-color" content="#161412" />
+  <meta name="theme-color" id="meta-theme-color" content="#241a14" />
   <script>
     try {
-      const t = localStorage.getItem('plytoteka_theme_v1') || 'analog';
+      let t = localStorage.getItem('plytoteka_theme_v1') || 'analog';
+      if (t === 'light') t = 'studio';
       const meta = document.getElementById('meta-theme-color');
-      if (t === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
-        if (meta) meta.setAttribute('content', '#ffffff');
+      if (t === 'studio') {
+        document.documentElement.setAttribute('data-theme', 'studio');
+        if (meta) meta.setAttribute('content', '#d8d3c9');
       } else if (t === 'dark') {
         document.documentElement.removeAttribute('data-theme');
         if (meta) meta.setAttribute('content', '#0c0c0e');
       } else {
         document.documentElement.setAttribute('data-theme', 'analog');
-        if (meta) meta.setAttribute('content', '#161412');
+        if (meta) meta.setAttribute('content', '#241a14');
       }
     } catch (e) {}
   </script>
@@ -24,7 +25,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>Płytoteka 0.9.2</title>
+  <title>Płytoteka 0.9.3</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -117,65 +118,55 @@
     }
     html[data-theme="analog"] {
       color-scheme: dark;
-      --bg: #161412;
-      --surface: #1f1c19;
-      --surface-2: #2a2521;
-      --surface-3: #36302a;
-      --recessed: #12100e;
-      --border: #3a332c;
-      --card-hover-border: #c85d38;
-      --card-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
-      --text: #f3ede2;
-      --muted: #b7ab9a;
-      --subtle: #8c8070;
-      --accent: #c85d38;
-      --accent-hover: #dc6b44;
-      --topbar-bg: rgba(22, 20, 18, 0.94);
-      --brand-mark-bg: #26211d;
-      --brand-mark-border: #443b33;
-      --brand-mark-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
-      --hero-btn-shadow: 0 4px 14px rgba(200, 93, 56, 0.34);
-      --fab-shadow: 0 10px 26px rgba(200, 93, 56, 0.42), 0 4px 12px rgba(0, 0, 0, 0.55);
-      --placeholder-bg: radial-gradient(circle at 30% 25%, #2d2722, #181512);
-      --alpha-border: rgba(243, 237, 226, 0.08);
-      --spinner-track: rgba(243, 237, 226, 0.22);
-      --modal-backdrop: rgba(10, 9, 8, 0.78);
+      --bg: #241a14;
+      --surface: #2f221a;
+      --surface-2: #3b2b21;
+      --surface-3: #493529;
+      --recessed: #1b130e;
+      --border: #523c2d;
+      --card-hover-border: #c9a25e;
+      --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.36);
+      --text: #f5ecde;
+      --muted: #cbb9a2;
+      --subtle: #9f8b73;
+      --accent: #e05a2b;
+      --accent-hover: #f06a3b;
+      --brass: #c9a25e;
+      --topbar-bg: rgba(36, 26, 20, 0.94);
+      --brand-mark-bg: #3b2b21;
+      --brand-mark-border: #6b4e3a;
+      --brand-mark-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      --hero-btn-shadow: 0 6px 18px rgba(224, 90, 43, 0.38);
+      --fab-shadow: 0 10px 26px rgba(224, 90, 43, 0.45), 0 4px 12px rgba(0, 0, 0, 0.55);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #3d2c21, #221812);
+      --alpha-border: rgba(245, 236, 222, 0.10);
+      --spinner-track: rgba(245, 236, 222, 0.24);
+      --modal-backdrop: rgba(16, 11, 8, 0.78);
       --modal-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-      --demo-bg: rgba(200, 93, 56, 0.12);
-      --demo-border: rgba(200, 93, 56, 0.35);
-      --demo-text: #f0b89e;
-      --toast-bg: #28231f;
-      --toast-text: #f3ede2;
-      --toast-border: #443b33;
-      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
-      --radius: 10px;
-      --radius-sm: 6px;
+      --demo-bg: rgba(201, 162, 94, 0.14);
+      --demo-border: rgba(201, 162, 94, 0.38);
+      --demo-text: #f2d7a4;
+      --toast-bg: #38281e;
+      --toast-text: #f5ecde;
+      --toast-border: #6b4e3a;
+      --toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --radius: 11px;
+      --radius-sm: 7px;
     }
     html[data-theme="analog"] body {
       background-color: var(--bg);
-      background-image: radial-gradient(rgba(243, 237, 226, 0.035) 1px, transparent 0);
-      background-size: 18px 18px;
+      background-image: linear-gradient(180deg, rgba(201, 162, 94, 0.04) 0%, rgba(0, 0, 0, 0.18) 100%);
     }
-    html[data-theme="analog"] .brand-title {
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-weight: 800;
-    }
-    html[data-theme="analog"] .album-card {
-      border-bottom: 2px solid #443b33;
-    }
-    html[data-theme="analog"] .album-meta,
-    html[data-theme="analog"] .list-fmt,
-    html[data-theme="analog"] .brand-sub {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      letter-spacing: 0.01em;
+    html[data-theme="analog"] .card {
+      border-bottom: 2px solid #5e4432;
     }
     html[data-theme="analog"] .view-pill.active,
     html[data-theme="analog"] .tab.active,
     html[data-theme="analog"] .seg-btn.active {
-      background: #2f2924;
-      color: #f3ede2;
-      box-shadow: inset 0 -2px 0 var(--accent);
+      background: linear-gradient(180deg, #d7b26e 0%, #b48c47 100%);
+      color: #1c130d;
+      font-weight: 700;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
     }
     html[data-theme="analog"] .btn-primary {
       background: var(--accent);
@@ -187,12 +178,202 @@
       border-color: var(--accent-hover);
     }
     html[data-theme="analog"] .bottom-nav {
-      border-top: 1px solid #3a332c;
-      background: rgba(22, 20, 18, 0.96);
+      border-top: 1px solid #523c2d;
+      background: rgba(31, 22, 17, 0.96);
     }
     html[data-theme="analog"] .nav-btn.active {
-      color: #e57a54;
+      color: #f06a3b;
     }
+
+    html[data-theme="studio"] {
+      color-scheme: light;
+      --bg: #d8d3c9;
+      --surface: #e6e1d8;
+      --surface-2: #cfc9be;
+      --surface-3: #c2bbb0;
+      --recessed: #cac4b8;
+      --border: #b3aca0;
+      --card-hover-border: #e8521c;
+      --card-shadow: 0 2px 0 rgba(24, 24, 24, 0.08);
+      --text: #181818;
+      --muted: #4b4740;
+      --subtle: #666057;
+      --accent: #e8521c;
+      --accent-hover: #f4632d;
+      --topbar-bg: rgba(216, 211, 201, 0.95);
+      --brand-mark-bg: #1e1d1b;
+      --brand-mark-border: #3a3732;
+      --brand-mark-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+      --hero-btn-shadow: 0 4px 12px rgba(232, 82, 28, 0.30);
+      --fab-shadow: 0 8px 22px rgba(232, 82, 28, 0.38), 0 3px 10px rgba(0, 0, 0, 0.18);
+      --placeholder-bg: radial-gradient(circle at 30% 25%, #dbd5cb, #c7c0b4);
+      --alpha-border: rgba(24, 24, 24, 0.10);
+      --spinner-track: rgba(24, 24, 24, 0.16);
+      --modal-backdrop: rgba(20, 19, 17, 0.52);
+      --modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      --demo-bg: rgba(232, 82, 28, 0.10);
+      --demo-border: rgba(232, 82, 28, 0.32);
+      --demo-text: #8c2f0c;
+      --danger-text: #c2272b;
+      --danger-border: rgba(194, 39, 43, 0.38);
+      --danger-bg: rgba(194, 39, 43, 0.08);
+      --danger-hover: rgba(194, 39, 43, 0.14);
+      --log-ok: #15803d;
+      --log-miss: #9a5b07;
+      --log-err: #c2272b;
+      --toast-bg: #1e1d1b;
+      --toast-text: #f3efe8;
+      --toast-border: #3a3732;
+      --toast-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+      --radius: 8px;
+      --radius-sm: 5px;
+    }
+    html[data-theme="studio"] .brand-title {
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    html[data-theme="studio"] .card-meta,
+    html[data-theme="studio"] .badge-format,
+    html[data-theme="studio"] .brand-sub {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.01em;
+    }
+    html[data-theme="studio"] .view-pill.active,
+    html[data-theme="studio"] .tab.active,
+    html[data-theme="studio"] .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(232, 82, 28, 0.30);
+    }
+    html[data-theme="studio"] .grid-covers .cover-box {
+      border: 1px solid rgba(24, 24, 24, 0.10);
+    }
+    html[data-theme="studio"] .filter-pill.active {
+      background: #f2eee6;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    html[data-theme="studio"] .bottom-nav {
+      background: rgba(216, 211, 201, 0.96);
+      border-top: 1px solid #b3aca0;
+    }
+    html[data-theme="studio"] .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* ---------- Protruding Physical Media in Standard View ---------- */
+    .cover-stage {
+      position: relative;
+      width: 100%;
+    }
+    .grid-standard .cover-stage {
+      padding: 8px 19% 6px 8px;
+      background: var(--recessed);
+    }
+    .grid-standard .cover-stage .cover-box {
+      position: relative;
+      z-index: 2;
+      border-radius: 4px;
+      box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.42);
+    }
+    .media-peek {
+      display: none;
+    }
+    .grid-standard .media-peek {
+      display: block;
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      right: 6%;
+      transform: translateY(-50%);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+      pointer-events: none;
+    }
+    /* Vinyl LP disc */
+    .grid-standard .media-peek.media-vinyl {
+      width: 66%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, #161616 0 7%, #c85d38 7.5% 24%, #111111 24.5% 27%, transparent 27.5%),
+        repeating-radial-gradient(circle at 50% 50%, #141414 0 2px, #242424 2.5px 4px, #111111 4.5px 6px);
+      box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    /* Silver CD disc */
+    .grid-standard .media-peek.media-cd {
+      width: 64%;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, var(--recessed) 0 11%, rgba(255,255,255,0.55) 11.5% 19%, transparent 19.5%),
+        conic-gradient(from 35deg, #d8dde4, #f7f9fc, #b8d0e8, #e6d0e4, #dce5ec, #c8d2dc, #f4f6f9, #d8dde4);
+      box-shadow: 2px 3px 9px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.55);
+    }
+    /* Retro Cassette shell */
+    .grid-standard .media-peek.media-cassette {
+      width: 34%;
+      height: 76%;
+      right: 5%;
+      border-radius: 4px;
+      background:
+        radial-gradient(circle at 58% 30%, #e5dfd5 0 4px, #1b1b1e 4.5px 8px, transparent 8.5px),
+        radial-gradient(circle at 58% 70%, #e5dfd5 0 4px, #1b1b1e 4.5px 8px, transparent 8.5px),
+        linear-gradient(90deg, #222124 0 38%, #343236 38% 78%, #c9a25e 78% 100%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 2px 3px 9px rgba(0, 0, 0, 0.45);
+    }
+    .grid-covers .cover-stage {
+      padding: 0;
+      background: transparent;
+    }
+
+    /* ---------- View Transition Animations ---------- */
+    #albums-container.is-tucking-media .media-peek {
+      transform: translate(-48%, -50%) scale(0.92);
+      opacity: 0;
+    }
+    #albums-container.is-tucking-media .card {
+      opacity: 0.55;
+      transform: scale(0.97);
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+    @keyframes viewEnterStandard {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes mediaSlideOut {
+      from { transform: translate(-42%, -50%) scale(0.92); opacity: 0; }
+      to { transform: translate(0, -50%) scale(1); opacity: 1; }
+    }
+    @keyframes viewEnterCovers {
+      from { opacity: 0; transform: scale(1.03); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes viewEnterCoverFlow {
+      from { opacity: 0; transform: scale(0.94) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes viewEnterList {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #albums-container.view-enter-standard {
+      animation: viewEnterStandard 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #albums-container.view-enter-standard .media-peek {
+      animation: mediaSlideOut 280ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+    }
+    #albums-container.view-enter-covers {
+      animation: viewEnterCovers 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #albums-container.view-enter-coverflow {
+      animation: viewEnterCoverFlow 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #albums-container.view-enter-list {
+      animation: viewEnterList 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0; padding: 0;
@@ -982,8 +1163,8 @@
           <h3>Tło aplikacji (motyw)</h3>
           <div class="segmented" role="group" aria-label="Tło aplikacji">
             <button type="button" class="seg-btn active" data-theme-choice="analog">Analogowy</button>
+            <button type="button" class="seg-btn" data-theme-choice="studio">Studyjny</button>
             <button type="button" class="seg-btn" data-theme-choice="dark">Czarny</button>
-            <button type="button" class="seg-btn" data-theme-choice="light">Biały</button>
           </div>
         </div>
 
@@ -1040,7 +1221,7 @@
         </div>
 
         <div class="note-box">
-          <strong>Płytoteka 0.9.2</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
+          <strong>Płytoteka 0.9.3</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
         </div>
       </div>
     </section>
@@ -1641,17 +1822,19 @@
     if (!ALLOWED_VIEWS.includes(storedView)) storedView = 'standard';
 
     const THEME_KEY = 'plytoteka_theme_v1';
-    const ALLOWED_THEMES = ['analog', 'dark', 'light'];
-    const rawStoredTheme = localStorage.getItem(THEME_KEY) || 'analog';
+    const ALLOWED_THEMES = ['analog', 'studio', 'dark'];
+    let rawStoredTheme = localStorage.getItem(THEME_KEY) || 'analog';
+    if (rawStoredTheme === 'light') rawStoredTheme = 'studio';
     let currentTheme = ALLOWED_THEMES.includes(rawStoredTheme) ? rawStoredTheme : 'analog';
 
     const LIST_SORT_KEY = 'plytoteka_list_sort_v1';
     let listSortMode = localStorage.getItem(LIST_SORT_KEY) === 'title' ? 'title' : 'artist';
 
     function applyTheme(theme) {
-      currentTheme = ALLOWED_THEMES.includes(theme) ? theme : 'analog';
-      if (currentTheme === 'light') {
-        document.documentElement.setAttribute('data-theme', 'light');
+      const normalized = theme === 'light' ? 'studio' : theme;
+      currentTheme = ALLOWED_THEMES.includes(normalized) ? normalized : 'analog';
+      if (currentTheme === 'studio') {
+        document.documentElement.setAttribute('data-theme', 'studio');
         document.documentElement.style.colorScheme = 'light';
       } else if (currentTheme === 'dark') {
         document.documentElement.removeAttribute('data-theme');
@@ -1664,7 +1847,7 @@
       if (metaTheme) {
         metaTheme.setAttribute(
           'content',
-          currentTheme === 'light' ? '#ffffff' : (currentTheme === 'dark' ? '#0c0c0e' : '#161412')
+          currentTheme === 'studio' ? '#d8d3c9' : (currentTheme === 'dark' ? '#0c0c0e' : '#241a14')
         );
       }
       document.querySelectorAll('[data-theme-choice]').forEach((b) => {
@@ -2818,9 +3001,15 @@
       const dateLabel = formatReleaseDate(a);
       const primary = currentView === 'list' && listSortMode === 'artist' ? (a.artist || 'Nieznany wykonawca') : (a.title || 'Bez tytułu');
       const secondary = currentView === 'list' && listSortMode === 'artist' ? (a.title || 'Bez tytułu') : (a.artist || 'Nieznany wykonawca');
+      const fmtLower = String(a.format || 'CD').toLowerCase();
+      const mediaType = (fmtLower.includes('winyl') || fmtLower.includes('vinyl') || fmtLower.includes('lp'))
+        ? 'vinyl'
+        : ((fmtLower.includes('kaset') || fmtLower.includes('mc') || fmtLower.includes('cass')) ? 'cassette' : 'cd');
       return `
-        <article class="card" data-id="${esc(a.id)}" tabindex="0">
-          <div class="cover-box">
+        <article class="card" data-id="${esc(a.id)}" data-media="${mediaType}" tabindex="0">
+          <div class="cover-stage">
+            <div class="media-peek media-${mediaType}" aria-hidden="true"></div>
+            <div class="cover-box">
             ${imgUrl
               ? `<img src="${esc(imgUrl)}" alt="${esc(a.artist)} — ${esc(a.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
                  <div class="cover-placeholder" style="display:none;"><span>Brak okładki</span></div>`
@@ -2833,6 +3022,7 @@
             }
             <span class="badge-format">${esc(a.format || 'CD')}</span>
             ${isFetching ? `<div class="badge-status"><span class="spinner"></span><span>Szukam okładki...</span></div>` : ''}
+            </div>
           </div>
           <div class="card-meta">
             <div class="card-title">${esc(primary)}</div>
@@ -3393,7 +3583,7 @@
 
     async function exportJSON() {
       const date = new Date().toISOString().slice(0, 10);
-      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.2', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
+      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.3', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
       if (res === 'downloaded') toast('Wyeksportowano kopię JSON.');
       else if (res === 'shared') toast('Udostępniono kopię JSON.');
     }
@@ -3511,7 +3701,7 @@
         const next = ALLOWED_THEMES.includes(b.dataset.themeChoice) ? b.dataset.themeChoice : 'analog';
         try { localStorage.setItem(THEME_KEY, next); } catch {}
         applyTheme(next);
-        const label = next === 'light' ? 'biały' : (next === 'dark' ? 'czarny' : 'analogowy');
+        const label = next === 'studio' ? 'studyjny' : (next === 'dark' ? 'czarny' : 'analogowy');
         toast(`Ustawiono motyw: ${label}.`);
       };
     });
@@ -3719,7 +3909,7 @@
 
     $('btn-saf-save-json').onclick = () => {
       const date = new Date().toISOString().slice(0, 10);
-      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.2', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.3', exportedAt: new Date().toISOString(), albums }, null, 2);
       safSave(`plytoteka-${date}.json`, 'application/json', payload);
     };
 
@@ -3785,7 +3975,7 @@
     };
 
     $('btn-copy-json').onclick = () => {
-      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.2', exportedAt: new Date().toISOString(), albums }, null, 2);
+      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.3', exportedAt: new Date().toISOString(), albums }, null, 2);
       copyTextSafe(payload, 'JSON');
     };
 
@@ -3845,12 +4035,47 @@
       $(id).addEventListener('change', render);
     });
 
-    document.querySelectorAll('.view-pill').forEach((p) => {
-      p.onclick = () => {
-        currentView = ALLOWED_VIEWS.includes(p.dataset.view) ? p.dataset.view : 'standard';
+    let viewTransitionTimer = null;
+    function switchCollectionView(nextView) {
+      const target = ALLOWED_VIEWS.includes(nextView) ? nextView : 'standard';
+      if (target === currentView) return;
+      const prev = currentView;
+      const container = $('albums-container');
+      if (viewTransitionTimer) {
+        clearTimeout(viewTransitionTimer);
+        viewTransitionTimer = null;
+      }
+
+      const applySwitch = () => {
+        currentView = target;
         localStorage.setItem('plytoteka_view', currentView);
         render();
+        const animClass = `view-enter-${target}`;
+        container.classList.remove(
+          'is-tucking-media',
+          'view-enter-standard',
+          'view-enter-covers',
+          'view-enter-coverflow',
+          'view-enter-list'
+        );
+        void container.offsetWidth;
+        container.classList.add(animClass);
+        viewTransitionTimer = setTimeout(() => {
+          container.classList.remove(animClass);
+          viewTransitionTimer = null;
+        }, 320);
       };
+
+      if (prev === 'standard' && target === 'covers' && container) {
+        container.classList.add('is-tucking-media');
+        viewTransitionTimer = setTimeout(applySwitch, 155);
+      } else {
+        applySwitch();
+      }
+    }
+
+    document.querySelectorAll('.view-pill').forEach((p) => {
+      p.onclick = () => switchCollectionView(p.dataset.view);
     });
 
     window.addEventListener('beforeinstallprompt', (e) => {
