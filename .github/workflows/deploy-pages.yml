@@ -1,0 +1,54 @@
+name: Publikuj PWA na GitHub Pages (Płytoteka)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy-pwa:
+    name: Publikacja PWA (katalog www)
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pobierz kod repozytorium
+        uses: actions/checkout@v4
+
+      - name: Dołącz lokalną kopię skanera kodów (html5-qrcode)
+        run: |
+          if curl -fsSL --retry 2 --max-time 20 "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" -o /tmp/html5-qrcode.min.js; then
+            mkdir -p www/vendor
+            mv /tmp/html5-qrcode.min.js www/vendor/html5-qrcode.min.js
+            echo "Dołączono lokalną kopię html5-qrcode.min.js do PWA."
+          else
+            rm -f /tmp/html5-qrcode.min.js
+            echo "Nie udało się pobrać html5-qrcode — PWA użyje wersji CDN."
+          fi
+
+      - name: Upewnij się, że istnieje .nojekyll
+        run: touch www/.nojekyll
+
+      - name: Skonfiguruj GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Spakuj katalog www jako artefakt Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'www'
+
+      - name: Wdróż na GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
