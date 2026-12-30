@@ -20,10 +20,10 @@
     } catch (e) {}
   </script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>PŁYTOTEKA 0.9.7.2</title>
+  <title>PŁYTOTEKA 0.9.7.3</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -1524,7 +1524,7 @@
         </div>
 
         <div class="note-box" data-i18n-html="footer_note">
-          <strong>PŁYTOTEKA 0.9.7.2</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.
+          <strong>PŁYTOTEKA 0.9.7.3</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.
         </div>
       </div>
     </section>
@@ -1823,7 +1823,7 @@
 
     const I18N = {
       pl: {
-        app_title: 'PŁYTOTEKA 0.9.7.2',
+        app_title: 'PŁYTOTEKA 0.9.7.3',
         random_btn_title: 'Losuj płytę z całej kolekcji',
         btn_add: 'Dodaj',
         btn_install: 'Zainstaluj',
@@ -1957,7 +1957,7 @@
         discogs_token_ph: 'Token z discogs.com/settings/developers',
         btn_save_token: 'Zapisz token',
         btn_clear_token: 'Wyczyść token',
-        footer_note: '<strong>PŁYTOTEKA 0.9.7.2</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.',
+        footer_note: '<strong>PŁYTOTEKA 0.9.7.3</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.',
         add_modal_title: 'Dodaj płytę',
         tab_barcode: 'Kod',
         tab_search: 'Wyszukaj',
@@ -2138,7 +2138,7 @@
         clear_confirm_msg: 'Czy na pewno chcesz usunąć całą kolekcję (<strong>{detail}</strong>)? Tej operacji nie można cofnąć bez wcześniejszego skopiowania kodu JSON.'
       },
       en: {
-        app_title: 'PŁYTOTEKA 0.9.7.2',
+        app_title: 'PŁYTOTEKA 0.9.7.3',
         random_btn_title: 'Pick a random record from your collection',
         btn_add: 'Add',
         btn_install: 'Install',
@@ -2272,7 +2272,7 @@
         discogs_token_ph: 'Token from discogs.com/settings/developers',
         btn_save_token: 'Save token',
         btn_clear_token: 'Clear token',
-        footer_note: '<strong>PŁYTOTEKA 0.9.7.2</strong> — data is stored locally on your device (offline). Before installing an APK with a different signature, back up via <strong>Export collection</strong>.',
+        footer_note: '<strong>PŁYTOTEKA 0.9.7.3</strong> — data is stored locally on your device (offline). Before installing an APK with a different signature, back up via <strong>Export collection</strong>.',
         add_modal_title: 'Add album',
         tab_barcode: 'Barcode',
         tab_search: 'Search',
@@ -2773,7 +2773,7 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
     }
 
-    // Tymczasowa kolekcja testowa (67 płyt CD z eksportu 0.9.7.2, w tym opisy Wikipedii).
+    // Tymczasowa kolekcja testowa (67 płyt CD z eksportu 0.9.7.3, w tym opisy Wikipedii).
     // W wersji publicznej dla użytkowników zmień TEST_SEED_ENABLED na false (start na pustej bazie).
     const TEST_SEED_ENABLED = true;
     const TEST_SEED_ALBUMS = [
@@ -4583,7 +4583,7 @@
       try { localStorage.setItem(RADAR_KEY, JSON.stringify(radarState)); } catch {}
     }
 
-    const DEFAULT_DISCOGS_TOKEN = 'QxUgGQJzrAZkFURDcmgwahWrviOpnlNLzwFfhSDD';
+    const DEFAULT_DISCOGS_TOKEN = '';
     function loadApiCfg() {
       try {
         const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}') || {};
@@ -7047,7 +7047,7 @@
     function buildBackupJsonString() {
       return JSON.stringify({
         app: 'Płytoteka',
-        version: '0.9.7.2',
+        version: '0.9.7.3',
         exportedAt: new Date().toISOString(),
         albums
       }, null, 2);
@@ -7813,6 +7813,9 @@
     }
 
     async function init() {
+      if (!isNativeApp && navigator.storage && typeof navigator.storage.persist === 'function') {
+        navigator.storage.persist().catch(() => {});
+      }
       await openDB();
       albums = await dbGetAll();
       if (TEST_SEED_ENABLED && !albums.length && !localStorage.getItem(SEED_KEY)) {
