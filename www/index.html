@@ -22,7 +22,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>PŁYTOTEKA 0.9.6</title>
+  <title>PŁYTOTEKA 0.9.6.2</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -430,7 +430,8 @@
                   opacity 170ms ease var(--stagger, 0ms);
     }
     #albums-container.is-flip-tucking .card .card-meta,
-    #albums-container.is-flip-tucking .card .badge-format {
+    #albums-container.is-flip-tucking .card .badge-format,
+    #albums-container.is-flip-tucking .card .badge-editions {
       opacity: 0;
       transform: translateY(-6px);
       transition: opacity 150ms ease var(--stagger, 0ms),
@@ -464,7 +465,8 @@
       transition: none !important;
     }
     #albums-container.is-flip-standard-prep .card .card-meta,
-    #albums-container.is-flip-standard-prep .card .badge-format {
+    #albums-container.is-flip-standard-prep .card .badge-format,
+    #albums-container.is-flip-standard-prep .card .badge-editions {
       opacity: 0;
       transform: translateY(7px);
       transition: none !important;
@@ -485,7 +487,8 @@
                   opacity 200ms ease var(--reveal-delay, 140ms);
     }
     #albums-container.is-flip-standard-reveal .card .card-meta,
-    #albums-container.is-flip-standard-reveal .card .badge-format {
+    #albums-container.is-flip-standard-reveal .card .badge-format,
+    #albums-container.is-flip-standard-reveal .card .badge-editions {
       opacity: 1;
       transform: translateY(0);
       transition: opacity 220ms ease var(--reveal-delay, 120ms),
@@ -724,7 +727,20 @@
       background: rgba(12,12,14,0.78); color: #fff; padding: 2px 6px; border-radius: 5px;
       border: 1px solid rgba(255,255,255,0.12); backdrop-filter: blur(4px);
     }
+    .badge-editions {
+      position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 700;
+      background: var(--accent); color: #fff; padding: 2px 6px; border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.22); box-shadow: 0 2px 6px rgba(0,0,0,0.32);
+      z-index: 3; letter-spacing: 0.01em;
+    }
     .grid-covers .badge-format, .grid-covers .badge-status { display: none; }
+    .grid-covers .badge-editions {
+      top: 3px; right: 3px; padding: 1px 4px; font-size: 0; line-height: 1.25; border-radius: 4px;
+    }
+    .grid-covers .badge-editions::after {
+      content: attr(data-short); font-size: 9px; font-weight: 750;
+    }
+    .grid-list .badge-editions { display: none; }
     .badge-status {
       position: absolute; bottom: 6px; left: 6px; right: 6px; font-size: 10px; font-weight: 600;
       background: rgba(12,12,14,0.86); color: #fff; padding: 4px 7px; border-radius: 6px;
@@ -751,6 +767,48 @@
     .grid-list .list-extra { display: flex; }
     .list-date { font-variant-numeric: tabular-nums; font-weight: 550; }
     .list-fmt { font-size: 11px; opacity: 0.85; padding: 2px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--border); }
+    .list-editions {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      padding: 2px 6px; border-radius: 5px;
+      border: 1px solid var(--accent); background: transparent;
+    }
+    .edition-bar {
+      display: flex; flex-direction: column; gap: 7px;
+      padding: 9px 10px; border-radius: var(--radius-sm);
+      background: var(--recessed); border: 1px solid var(--border);
+    }
+    .edition-bar-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--muted); font-weight: 600;
+    }
+    .edition-chips {
+      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    }
+    .edition-chip {
+      appearance: none; cursor: pointer;
+      padding: 5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: border-color 0.14s, background 0.14s, color 0.14s;
+    }
+    .edition-chip:hover { border-color: var(--card-hover-border); }
+    .edition-chip.active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .edition-chip.is-add {
+      border-style: dashed; color: var(--muted); background: transparent;
+    }
+    .edition-chip.is-add:hover { color: var(--text); border-color: var(--accent); }
+    .edition-draft-note {
+      font-size: 11.5px; color: var(--accent); line-height: 1.35;
+    }
+    .settings-group-danger {
+      border-color: var(--danger-border) !important;
+    }
+    .backup-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; line-height: 1.35; resize: vertical;
+    }
 
     /* Cover Flow 3D Shelf View (v1.7.1 — anti-flicker) */
     .coverflow-shell {
@@ -820,12 +878,56 @@
       display: flex; align-items: center; gap: 10px; margin-top: 6px;
     }
     .coverflow-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; }
+    .coverflow-desc-wrap {
+      margin-top: 8px; width: 100%; max-width: 420px;
+      padding: 8px 12px; border-radius: var(--radius-sm);
+      background: var(--surface); border: 1px solid var(--border);
+      cursor: pointer; text-align: center;
+      transition: opacity 180ms ease, border-color 160ms ease;
+    }
+    .coverflow-desc-wrap:hover, .coverflow-desc-wrap:focus-visible {
+      border-color: var(--card-hover-border); outline: none;
+    }
+    .coverflow-desc-wrap.is-loading {
+      background: transparent; border-color: transparent; padding: 6px 8px; cursor: default;
+    }
+    .coverflow-desc {
+      font-size: 12.5px; line-height: 1.44; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      overflow: hidden; word-break: break-word;
+    }
+    .coverflow-desc-source {
+      font-size: 10.5px; color: var(--subtle); margin-top: 4px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      letter-spacing: 0.015em;
+    }
+    .wiki-detail-box {
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      background: var(--recessed); border: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .wiki-detail-text {
+      font-size: 12.5px; line-height: 1.48; color: var(--muted);
+    }
+    .wiki-detail-text.is-empty {
+      color: var(--subtle); font-style: italic;
+    }
+    .wiki-detail-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap;
+    }
+    .wiki-detail-link {
+      font-size: 11.5px; color: var(--accent); text-decoration: none;
+    }
+    .wiki-detail-link:hover { text-decoration: underline; }
 
     @media (max-width: 600px) {
       .coverflow-track { padding: 10px calc(50% - 92px) 18px; gap: 6px; }
       .cf-item { flex: 0 0 184px; width: 184px; }
       .cf-cover { width: 184px; height: 184px; }
       .cf-reflection { width: 160px; }
+      .coverflow-desc-wrap { margin-top: 6px; padding: 7px 10px; }
+      .coverflow-desc { font-size: 12px; line-height: 1.4; }
     }
 
     /* Spinner */
@@ -1254,12 +1356,7 @@
             <div class="view-head-sub" id="disco-overview-sub">Wybierz wykonawcę, aby sprawdzić brakujące płyty</div>
           </div>
         </div>
-        <div class="search-wrap">
-          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
-          </svg>
-          <input class="input" id="artist-picker-search" type="search" placeholder="Filtruj wykonawców z kolekcji..." />
-        </div>
+        <input class="input" id="artist-picker-search" type="search" placeholder="Filtruj wykonawców z kolekcji..." />
         <div id="artist-picker-list" class="artist-picker-list"></div>
       </div>
 
@@ -1361,6 +1458,24 @@
         </div>
 
         <div class="settings-group">
+          <h3>Opisy płyt z Wikipedii (Cover Flow)</h3>
+          <div class="segmented" role="group" aria-label="Opisy płyt z Wikipedii w Cover Flow">
+            <button type="button" class="seg-btn active" data-wiki-choice="on">Włączone</button>
+            <button type="button" class="seg-btn" data-wiki-choice="off">Wyłączone</button>
+          </div>
+          <p class="field-hint" style="margin-top:6px;">Automatycznie pobiera krótki opis (PL, a jeśli brak — EN) i zapisuje go lokalnie w płycie. Nie nadpisuje Twoich notatek.</p>
+        </div>
+
+        <div class="settings-group">
+          <h3>Grupowanie różnych wydań tej samej płyty</h3>
+          <div class="segmented" role="group" aria-label="Grupowanie różnych wydań tej samej płyty">
+            <button type="button" class="seg-btn active" data-group-choice="on">Włączone</button>
+            <button type="button" class="seg-btn" data-group-choice="off">Wyłączone</button>
+          </div>
+          <p class="field-hint" style="margin-top:6px;">Łączy kilka egzemplarzy tego samego albumu (np. różne kody kreskowe lub nośniki) w jedną kartę z wyborem wydania w szczegółach.</p>
+        </div>
+
+        <div class="settings-group">
           <h3>Sortowanie w widoku „Lista” (alfabetycznie A–Z)</h3>
           <div class="segmented" role="group" aria-label="Tryb sortowania listy">
             <button type="button" class="seg-btn active" data-list-sort="artist">Zespołami (wykonawca)</button>
@@ -1369,35 +1484,33 @@
         </div>
 
         <div class="settings-group">
-          <h3>Kopie zapasowe i import</h3>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button class="btn" id="btn-export-json" type="button">Eksport JSON</button>
-            <button class="btn" id="btn-export-csv" type="button">Eksport CSV</button>
-            <button class="btn" id="btn-copy-json" type="button">Kopiuj JSON</button>
-            <button class="btn" id="btn-copy-csv" type="button">Kopiuj CSV</button>
-            <label class="btn" style="cursor:pointer;">
-              Import JSON / CSV
-              <input type="file" id="import-file" accept=".json,.csv,application/json,text/csv" class="hidden" />
-            </label>
-            <button class="btn btn-danger" id="btn-clear-demo" type="button">Usuń przykładowe</button>
+          <h3>Kopia zapasowa (JSON)</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary btn-sm" id="btn-export-json" type="button">Eksportuj kolekcję</button>
+              <button class="btn btn-sm" id="btn-copy-json" type="button">Kopiuj kod JSON</button>
+            </div>
+            <textarea id="backup-export-area" class="input backup-mono" rows="5" readonly placeholder="Kliknij „Eksportuj kolekcję”, aby wygenerować kod JSON..."></textarea>
+            <p class="field-hint">Jeden format JSON zachowuje wszystkie wydania, kraje, numery katalogowe, notatki i zapisane opisy z Wikipedii.</p>
           </div>
-          <div style="margin-top:8px;">
-            <label class="field-label" for="backup-paste-area">Kopia tekstowa (wklej JSON lub CSV do importu)</label>
-            <textarea id="backup-paste-area" class="input" rows="3" placeholder="Wklej tu skopiowany JSON lub CSV kolekcji..." style="font-family:monospace; font-size:11.5px; resize:vertical;"></textarea>
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <button class="btn btn-sm btn-primary" id="btn-import-pasted" type="button">Importuj wklejony tekst</button>
+          <div style="border-top:1px solid var(--border); margin-top:12px; padding-top:12px; display:flex; flex-direction:column; gap:6px;">
+            <label class="field-label" for="backup-paste-area">Import kolekcji (wklej kod JSON)</label>
+            <textarea id="backup-paste-area" class="input backup-mono" rows="4" placeholder="Wklej tu skopiowany JSON kolekcji..."></textarea>
+            <label class="checkbox-row">
+              <input type="checkbox" id="import-autofetch" checked />
+              <span>Po imporcie automatycznie pobierz brakujące okładki</span>
+            </label>
+            <div style="display:flex; gap:8px; margin-top:2px;">
+              <button class="btn btn-sm btn-primary" id="btn-import-pasted" type="button">Importuj JSON</button>
               <button class="btn btn-sm" id="btn-clear-paste" type="button">Wyczyść pole</button>
             </div>
-            <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
-              <button class="btn btn-sm" id="btn-saf-save-json" type="button">Zapisz jako… (JSON / SAF)</button>
-              <button class="btn btn-sm" id="btn-saf-save-csv" type="button">Zapisz jako… (CSV / SAF)</button>
-              <button class="btn btn-sm" id="btn-saf-open" type="button">Wczytaj z pliku (SAF)</button>
-            </div>
           </div>
-          <label class="checkbox-row">
-            <input type="checkbox" id="import-autofetch" checked />
-            <span>Po imporcie automatycznie pobierz brakujące okładki</span>
-          </label>
+        </div>
+
+        <div class="settings-group settings-group-danger">
+          <h3>Czyszczenie kolekcji</h3>
+          <p class="field-hint" style="margin-bottom:8px;">Usuwa wszystkie zapisane płyty z tego urządzenia. Operacja wymaga dodatkowego potwierdzenia.</p>
+          <button class="btn btn-danger btn-sm" id="btn-clear-collection" type="button">Wyczyść kolekcję</button>
         </div>
 
         <div class="settings-group">
@@ -1413,7 +1526,7 @@
         </div>
 
         <div class="note-box">
-          <strong>PŁYTOTEKA 0.9.6</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
+          <strong>PŁYTOTEKA 0.9.6.2</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksport JSON</strong>.
         </div>
       </div>
     </section>
@@ -1531,6 +1644,14 @@
         </div>
 
         <div id="detail-pane-info" class="modal-body-tabs">
+          <div id="d-edition-bar" class="edition-bar hidden">
+            <div class="edition-bar-head">
+              <span id="d-edition-bar-label">Wydania w kolekcji</span>
+              <button type="button" class="btn btn-sm hidden" id="btn-set-primary-edition" style="padding:3px 8px; font-size:11px;">Ustaw jako główne</button>
+            </div>
+            <div class="edition-chips" id="d-edition-chips"></div>
+            <div class="edition-draft-note hidden" id="d-edition-draft-note">Dodajesz kolejne wydanie tej samej płyty — uzupełnij kod kreskowy, kraj, wersję lub nr katalogowy i kliknij „Zapisz nowe wydanie”.</div>
+          </div>
           <div class="detail-hero">
             <div class="detail-cover" id="d-cover-preview"></div>
             <div class="detail-actions">
@@ -1572,7 +1693,25 @@
               </select>
             </div>
           </div>
+          <div class="field-grid">
+            <div class="field"><label for="d-country">Kraj wydania</label><input class="input" id="d-country" placeholder="np. EU, US, PL, JP" /></div>
+            <div class="field"><label for="d-catno">Nr katalogowy</label><input class="input" id="d-catno" placeholder="np. Halo 19, B0004340-02" /></div>
+          </div>
+          <div class="field"><label for="d-edition">Wydanie / wersja</label><input class="input" id="d-edition" placeholder="np. Pierwsze, Deluxe, Digipak, Remaster" /></div>
           <div class="field"><label for="d-cover">Link do okładki</label><input class="input" id="d-cover" placeholder="https://..." /></div>
+          <div class="field">
+            <label>Opis z Wikipedii (Cover Flow)</label>
+            <div class="wiki-detail-box">
+              <div class="wiki-detail-text is-empty" id="d-wiki-text">Brak zapisanego opisu.</div>
+              <div class="wiki-detail-meta">
+                <a class="wiki-detail-link hidden" id="d-wiki-link" href="#" target="_blank" rel="noopener noreferrer"></a>
+                <div style="display:flex; gap:6px; margin-left:auto;">
+                  <button class="btn btn-sm" id="btn-fetch-wiki" type="button">Pobierz z Wikipedii</button>
+                  <button class="btn btn-sm hidden" id="btn-clear-wiki" type="button">Wyczyść</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="field"><label for="d-notes">Notatki</label><textarea class="textarea" id="d-notes"></textarea></div>
         </div>
 
@@ -1610,29 +1749,27 @@
   </div>
 
   <!-- Backup / Copy Modal (fallback for Android WebView) -->
-  <div class="modal-backdrop hidden" id="modal-backup">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-modal-title">
+  <!-- Confirm Clear Collection Modal -->
+  <div class="modal-backdrop hidden" id="modal-confirm-clear">
+    <div class="modal" style="max-width:390px;" role="dialog" aria-modal="true" aria-labelledby="confirm-clear-title">
       <div class="modal-head">
-        <h2 id="backup-modal-title">Kopia zapasowa</h2>
-        <button class="btn btn-ghost btn-sm" data-close="modal-backup">Zamknij</button>
+        <h2 id="confirm-clear-title">Wyczyścić całą kolekcję?</h2>
+        <button class="btn btn-ghost btn-sm" data-close="modal-confirm-clear" type="button">Zamknij</button>
       </div>
       <div class="modal-body">
-        <div class="note-box" id="backup-note">
-          W aplikacji Android bezpośrednie pobieranie plików czasem jest blokowane przez WebView. Możesz skopiować całą kopię poniżej (i zapisać np. w notatkach albo na Dysku) lub spróbować pobrać plik.
+        <div class="note-box" id="confirm-clear-msg">
+          Czy na pewno chcesz usunąć wszystkie płyty z tego urządzenia?
         </div>
-        <textarea class="textarea" id="backup-text" readonly style="min-height:200px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:11px;"></textarea>
+        <button class="btn btn-sm" id="btn-confirm-clear-copy" type="button" style="align-self:flex-start;">Najpierw skopiuj JSON</button>
       </div>
       <div class="modal-foot" style="justify-content:space-between;">
-        <button class="btn btn-sm" id="btn-backup-download" type="button">Spróbuj pobrać plik</button>
-        <div style="display:flex; gap:8px;">
-          <button class="btn btn-primary btn-sm" id="btn-backup-copy" type="button">Kopiuj do schowka</button>
-          <button class="btn btn-sm" data-close="modal-backup" type="button">Zamknij</button>
-        </div>
+        <button class="btn btn-sm" data-close="modal-confirm-clear" type="button">Anuluj</button>
+        <button class="btn btn-danger btn-sm" id="btn-confirm-clear-yes" type="button">Potwierdzam, usuń wszystko</button>
       </div>
     </div>
   </div>
 
-    <div class="modal-backdrop hidden" id="modal-dice" role="dialog" aria-modal="true" aria-label="Losowanie płyty">
+  <div class="modal-backdrop hidden" id="modal-dice" role="dialog" aria-modal="true" aria-label="Losowanie płyty">
     <div class="modal" style="max-width:360px; text-align:center;">
       <div class="modal-head">
         <div>
@@ -1678,7 +1815,7 @@
     };
     const uid = () => 'alb_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const normKey = (a) => `${(a.artist||'').trim().toLowerCase()}|${(a.title||'').trim().toLowerCase()}|${(a.barcode||'').trim()}`;
+    const normKey = (a) => `${(a.artist||'').trim().toLowerCase()}|${(a.title||'').trim().toLowerCase()}|${(a.format||'').trim().toLowerCase()}|${(a.barcode||'').trim()}|${(a.catno||'').trim().toLowerCase()}|${(a.edition||'').trim().toLowerCase()}`;
 
     function normalizeReleaseDate(raw) {
       const s = String(raw ?? '').trim();
@@ -1885,57 +2022,746 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
     }
 
-    function svgCover(bg1, bg2, accent, title, artist) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs>
-        <rect width="400" height="400" fill="url(#g)"/>
-        <circle cx="200" cy="185" r="105" fill="none" stroke="${accent}" stroke-opacity="0.35" stroke-width="2"/>
-        <circle cx="200" cy="185" r="68" fill="${accent}" fill-opacity="0.18"/>
-        <circle cx="200" cy="185" r="14" fill="${accent}"/>
-        <text x="200" y="330" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="22" font-weight="700">${esc(title)}</text>
-        <text x="200" y="358" text-anchor="middle" fill="#c8c8d4" font-family="sans-serif" font-size="14">${esc(artist)}</text>
-      </svg>`;
-      return 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
-    }
-
-    const DEMO_ALBUMS = [
+    // Tymczasowa kolekcja testowa (35 płyt CD — KMFDM / Nine Inch Nails).
+    // W wersji publicznej dla użytkowników zmień TEST_SEED_ENABLED na false (start na pustej bazie).
+    const TEST_SEED_ENABLED = true;
+    const TEST_SEED_ALBUMS = [
       {
-        id: 'demo_1', artist: 'Radiohead', title: 'OK Computer', year: 1997, releaseDate: '1997', format: 'CD',
-        genre: 'Alternative Rock', status: 'W kolekcji', barcode: '0724385522925', label: 'Parlophone',
-        notes: 'Przykładowe wydanie (możesz usunąć w menu Więcej).',
-        coverUrl: svgCover('#1d2c3b', '#0f1620', '#79b8ff', 'OK COMPUTER', 'RADIOHEAD'), isDemo: true, createdAt: 1006
+            "id": "seed_01",
+            "artist": "KMFDM",
+            "title": "Paradise",
+            "year": 2019,
+            "releaseDate": "2019-09-27",
+            "format": "CD",
+            "genre": "Industrial",
+            "status": "W kolekcji",
+            "barcode": "782388118620",
+            "label": "℗ 2019 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/08/01/e2/0801e27a-7f94-9e8a-576c-bc1d57b0396a/782388119665_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500035000
       },
       {
-        id: 'demo_2', artist: 'Miles Davis', title: 'Kind of Blue', year: 1959, releaseDate: '1959', format: 'Winyl',
-        genre: 'Jazz', status: 'W kolekcji', barcode: '0886973355213', label: 'Columbia',
-        notes: 'Przykładowe wydanie.',
-        coverUrl: svgCover('#132440', '#0a101d', '#5c9ce6', 'KIND OF BLUE', 'MILES DAVIS'), isDemo: true, createdAt: 1005
+            "id": "seed_02",
+            "artist": "KMFDM",
+            "title": "Don't Blow Your Top",
+            "year": 1988,
+            "releaseDate": "1988-02-12",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016581705227",
+            "label": "℗ 2006 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/a9/a9/2d/a9a92d40-1d7b-3993-27c8-f128ed13daa1/782388044066_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500034000
       },
       {
-        id: 'demo_3', artist: 'Pink Floyd', title: 'The Dark Side of the Moon', year: 1973, releaseDate: '1973', format: 'Winyl',
-        genre: 'Progressive Rock', status: 'W kolekcji', barcode: '5099902987620', label: 'Harvest',
-        notes: 'Celowo bez okładki — kliknij „Uzupełnij okładki”, aby przetestować pobieranie.',
-        coverUrl: '', isDemo: true, createdAt: 1004
+            "id": "seed_03",
+            "artist": "KMFDM",
+            "title": "Amnesia - EP",
+            "year": 2012,
+            "releaseDate": "2012-05-22",
+            "format": "CD",
+            "genre": "Alternative",
+            "status": "W kolekcji",
+            "barcode": "4042564135367",
+            "label": "℗ 2012 Metropolis Records / KMFDM Inc.",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/8f/f2/ae/8ff2aecd-8443-d871-257a-813a8c39d941/782388079860_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500033000
       },
       {
-        id: 'demo_4', artist: 'Daft Punk', title: 'Random Access Memories', year: 2013, releaseDate: '2013', format: 'CD',
-        genre: 'Electronic', status: 'W kolekcji', barcode: '0888837168625', label: 'Columbia',
-        notes: 'Celowo bez okładki — test automatycznego pobierania.',
-        coverUrl: '', isDemo: true, createdAt: 1003
+            "id": "seed_04",
+            "artist": "KMFDM",
+            "title": "Kunst",
+            "year": 2013,
+            "releaseDate": "2013-02-26",
+            "format": "CD",
+            "genre": "Alternative",
+            "status": "W kolekcji",
+            "barcode": "4042564135480",
+            "label": "℗ 2013 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/db/98/da/db98da15-b467-a93a-4a74-e1dfed06b9ef/782388085168_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500032000
       },
       {
-        id: 'demo_5', artist: 'Joy Division', title: 'Unknown Pleasures', year: 1979, releaseDate: '1979', format: 'Winyl',
-        genre: 'Post-Punk', status: 'W kolekcji', barcode: '', label: 'Factory',
-        notes: 'Przykładowe wydanie.',
-        coverUrl: svgCover('#18181b', '#09090b', '#e4e4e7', 'UNKNOWN PLEASURES', 'JOY DIVISION'), isDemo: true, createdAt: 1002
+            "id": "seed_05",
+            "artist": "KMFDM",
+            "title": "WWIII",
+            "year": 2003,
+            "releaseDate": "2003-09-23",
+            "format": "CD",
+            "genre": "Alternative",
+            "status": "W kolekcji",
+            "barcode": "5050361401621",
+            "label": "℗ 2013 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/f9/24/f5/f924f5be-6a20-b327-7a40-8fc60e65dd29/782388089661_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500031000
       },
       {
-        id: 'demo_6', artist: 'Portishead', title: 'Dummy', year: 1994, releaseDate: '1994', format: 'Winyl',
-        genre: 'Trip Hop', status: 'W kolekcji', barcode: '', label: 'Go! Discs',
-        notes: 'Przykładowe wydanie.',
-        coverUrl: svgCover('#1b263b', '#0d1b2a', '#98c1d9', 'DUMMY', 'PORTISHEAD'), isDemo: true, createdAt: 1001
+            "id": "seed_06",
+            "artist": "KMFDM",
+            "title": "Hau Ruck",
+            "year": 2005,
+            "releaseDate": "2005-09-13",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388039321",
+            "label": "℗ 2005 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/91/bd/9e/91bd9e9d-ff7e-1cc9-b8d1-0b8bd1244602/782388039369_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500030000
+      },
+      {
+            "id": "seed_07",
+            "artist": "KMFDM",
+            "title": "Nihil",
+            "year": 1997,
+            "releaseDate": "1997",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016581719927",
+            "label": "TVT Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/oVFjr_0m1z9U90yuVrZrqVYs8Dy1LxjtnIq9wVFbVnk/rs:fit/g:sm/q:90/h:597/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ0NDkw/MzYtMTQ1NTQ0NTY2/Mi0yNzk3LmpwZWc.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500029000
+      },
+      {
+            "id": "seed_08",
+            "artist": "KMFDM",
+            "title": "Adios",
+            "year": 1999,
+            "releaseDate": "1999-04-20",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388048828",
+            "label": "℗ 2007 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/4c/e9/86/4ce9860f-5d8b-b354-f90a-168236b57d99/782388048866_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500028000
+      },
+      {
+            "id": "seed_09",
+            "artist": "KMFDM",
+            "title": "Tohuvabohu",
+            "year": 2007,
+            "releaseDate": "2007-08-21",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388050029",
+            "label": "℗ 2007 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/96/43/85/964385bc-d7ef-8cfc-c337-b2270607ff63/782388050067_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500027000
+      },
+      {
+            "id": "seed_10",
+            "artist": "KMFDM",
+            "title": "Symbols",
+            "year": 1997,
+            "releaseDate": "1997-09-23",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "5099748897121",
+            "label": "℗ 2007 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/a4/39/bd/a439bdce-0884-726a-05f0-ce6285e847fa/782388048767_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500026000
+      },
+      {
+            "id": "seed_11",
+            "artist": "KMFDM",
+            "title": "Blitz",
+            "year": 2009,
+            "releaseDate": "2009-03-24",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388058025",
+            "label": "℗ 2009 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4e/e9/52/4ee95295-34ad-1b0d-42fd-9e33d14adff1/782388058063_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500025000
+      },
+      {
+            "id": "seed_12",
+            "artist": "Nine Inch Nails",
+            "title": "Survivalism",
+            "year": 2007,
+            "releaseDate": "2007",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "602517301931",
+            "label": "Interscope Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/n58r_MxdhB3aOfjkv1aEFQlUN6ghy9T6ByWZx8JM-z0/rs:fit/g:sm/q:90/h:538/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk0MDI2/NS0xNjAzNjIxODE0/LTc4NTkuanBlZw.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500024000
+      },
+      {
+            "id": "seed_13",
+            "artist": "Nine Inch Nails",
+            "title": "The Fragile",
+            "year": 1999,
+            "releaseDate": "1999",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "4904732",
+            "label": "Nothing Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/fa0adtUUFJ1QOfFMzf4cZZCfMiGJP14ItU48RREbwHM/rs:fit/g:sm/q:90/h:534/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIzMTQ1/NzMtMTI3NjMwNjM2/MC5qcGVn.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500023000
+      },
+      {
+            "id": "seed_14",
+            "artist": "Nine Inch Nails",
+            "title": "Ghosts I-IV",
+            "year": 2008,
+            "releaseDate": "2008-03-02",
+            "format": "CD",
+            "genre": "Alternative",
+            "status": "W kolekcji",
+            "barcode": "766929908628",
+            "label": "℗ 2008 The Null Corporation",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/01/24/87/0124872c-b19f-f607-6409-6170dec2a9bb/766929908628_cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500022000
+      },
+      {
+            "id": "seed_15",
+            "artist": "Nine Inch Nails",
+            "title": "Hesitation Marks",
+            "year": 2013,
+            "releaseDate": "2013",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "602537438761",
+            "label": "Polydor",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/O0pFMDlbgEXqEDmyXrfHobjx9JvcmUYHwWn3EE293uU/rs:fit/g:sm/q:90/h:525/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ4NjI2/MzctMTM3Nzg1MjQx/Ni00ODU2LmpwZWc.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500021000
+      },
+      {
+            "id": "seed_16",
+            "artist": "Nine Inch Nails",
+            "title": "Bad Witch",
+            "year": 2018,
+            "releaseDate": "2018-06-22",
+            "format": "CD",
+            "genre": "Rock",
+            "status": "W kolekcji",
+            "barcode": "602567560906",
+            "label": "℗ 2025 The Null Corporation, distributed exclusi",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/53/86/a2/5386a2ef-a8e1-f7b5-d39f-300a92d37d21/25UM1IM50676.rgb.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500020000
+      },
+      {
+            "id": "seed_17",
+            "artist": "Nine Inch Nails",
+            "title": "Add Violence",
+            "year": 2017,
+            "releaseDate": "2017",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "602557897975",
+            "label": "Capitol Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/QEn-03V9Y2JyR5_8FAB27_n9ymfaWlJCuy3TdyIKi8U/rs:fit/g:sm/q:90/h:540/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwOTIw/ODc2LTE1MDY3MjUx/NDQtNzk3MC5qcGVn.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500019000
+      },
+      {
+            "id": "seed_18",
+            "artist": "Nine Inch Nails",
+            "title": "With Teeth",
+            "year": 2005,
+            "releaseDate": "2005-04-27",
+            "format": "CD",
+            "genre": "Alternative",
+            "status": "W kolekcji",
+            "barcode": "602498814406",
+            "label": "℗ 2015 Nothing/Interscope Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/55/63/3f/55633ff3-3f5d-4e27-2c42-136eb3ad6ab9/06UMGIM39326.rgb.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500018000
+      },
+      {
+            "id": "seed_19",
+            "artist": "Nine Inch Nails",
+            "title": "With Teeth",
+            "year": 2005,
+            "releaseDate": "2005-04-27",
+            "format": "CD",
+            "genre": "Alternative",
+            "status": "W kolekcji",
+            "barcode": "602498814390",
+            "label": "℗ 2015 Nothing/Interscope Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/55/63/3f/55633ff3-3f5d-4e27-2c42-136eb3ad6ab9/06UMGIM39326.rgb.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500017000
+      },
+      {
+            "id": "seed_20",
+            "artist": "Nine Inch Nails = 九吋釘*",
+            "title": "Y34RZ3R0R3M1X3D = 新世紀元年升級概念混音特輯 【CD+DVD】",
+            "year": 2007,
+            "releaseDate": "2007",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "602517524194",
+            "label": "Universal Music Taiwan",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/CZHqdL_Vmnm8TfZJp0BIqOv7kT6H4AZ5gc_ftk_2K2k/rs:fit/g:sm/q:90/h:564/w:559/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ2MDMz/NTUtMTQ0MDExOTQz/MC03MTUzLmpwZWc.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500016000
+      },
+      {
+            "id": "seed_21",
+            "artist": "Nine Inch Nails",
+            "title": "Year Zero",
+            "year": 2007,
+            "releaseDate": "2007",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "",
+            "label": "",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/F27qwum8SbhrmRcDjn6Fh8hV7vi1SqS-XeNBKOtgusw/rs:fit/g:sm/q:90/h:540/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE4Njc3/MDgtMTQ2MjA0Njg2/Mi02NjE5LmpwZWc.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500015000
+      },
+      {
+            "id": "seed_22",
+            "artist": "Nine Inch Nails",
+            "title": "The Downward Spiral",
+            "year": 1994,
+            "releaseDate": "1994",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "",
+            "label": "",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/2j-WsUVn9VUopb2m1arXBZtmxS9RHmGU1bk0g52YEd0/rs:fit/g:sm/q:90/h:534/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0Nzg2/OC0xNjI3MTc2ODM4/LTQ4NDQuanBlZw.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500014000
+      },
+      {
+            "id": "seed_23",
+            "artist": "Nine Inch Nails",
+            "title": "Pretty Hate Machine",
+            "year": 1989,
+            "releaseDate": "1989",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "",
+            "label": "",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/EhbgjJqsUcYfUjbDmajU3BHSJTxd0LY38L_s0Nd-v3o/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTc1NTQ0/LTE2NjEzNzUwNzkt/OTI3OS5qcGVn.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500013000
+      },
+      {
+            "id": "seed_24",
+            "artist": "Nine Inch Nails",
+            "title": "Further Down The Spiral",
+            "year": 1995,
+            "releaseDate": "1995",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "",
+            "label": "",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/miMTz1zlc4YrVomucUOXJn3VVnL-9q9iE6_-QzoRWzs/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTgwNTc2/Ny0xNDYyMDQ3NTI0/LTM4OTIuanBlZw.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500012000
+      },
+      {
+            "id": "seed_25",
+            "artist": "KMFDM",
+            "title": "IN DUB",
+            "year": 2020,
+            "releaseDate": "2020-08-21",
+            "format": "CD",
+            "genre": "Techno",
+            "status": "W kolekcji",
+            "barcode": "782388122429",
+            "label": "℗ 2020 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/17/9b/bb/179bbb40-5db3-694e-e2ca-c246801c8196/782388122467_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500011000
+      },
+      {
+            "id": "seed_26",
+            "artist": "KMFDM",
+            "title": "Angst",
+            "year": 1993,
+            "releaseDate": "1993",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016861898724",
+            "label": "Roadrunner Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/sxLqWje-PMCa5yrUYtqSV1bDGrP55gJS-FdnFYpBWP0/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyNjg2/NC0xNzU2NjU3NjMz/LTY5MTEuanBlZw.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500010000
+      },
+      {
+            "id": "seed_27",
+            "artist": "KMFDM",
+            "title": "WTF?!",
+            "year": 2011,
+            "releaseDate": "2011-04-26",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "4042564125979",
+            "label": "℗ 2011 Metropolis Records/KMFDM",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/e6/39/72/e639726c-cf2f-dd09-9758-ebd0925aaa76/782388070867_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500009000
+      },
+      {
+            "id": "seed_28",
+            "artist": "KMFDM",
+            "title": "Uaioe",
+            "year": 1989,
+            "releaseDate": "1989-01-01",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016581708327",
+            "label": "℗ 2006 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/e4/74/93/e4749347-33a4-7580-59af-a5983d6386a4/782388044165_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500008000
+      },
+      {
+            "id": "seed_29",
+            "artist": "KMFDM",
+            "title": "HELL YEAH",
+            "year": 2017,
+            "releaseDate": "2017-08-18",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "4029759120254",
+            "label": "℗ 2017 Edel Germany GmbH. earMUSIC is a project ",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/23/0f/1f/230f1f28-ee97-43bf-63ea-ae3eb10ff589/886446575575.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500007000
+      },
+      {
+            "id": "seed_30",
+            "artist": "KMFDM",
+            "title": "Opium 1984",
+            "year": 2013,
+            "releaseDate": "2013",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388089524",
+            "label": "Metropolis",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/gammJtvq73ClyvM9Bcgo5dly5z1weOddoU9BG9qNYQo/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTUwNTcz/MDItMTc1NzMyODA3/My0xMzcxLmpwZWc.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500006000
+      },
+      {
+            "id": "seed_31",
+            "artist": "KMFDM",
+            "title": "Naïve",
+            "year": 2006,
+            "releaseDate": "2006",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388046220",
+            "label": "Metropolis",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/3w_Y0q3RQlwXFOX2AlS7ndkf9hLOG4Dc4vSljP0Kjvg/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg1NDU0/MS0xNzU2NDcxMDgz/LTI0MjQuanBlZw.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500005000
+      },
+      {
+            "id": "seed_32",
+            "artist": "KMFDM",
+            "title": "Money",
+            "year": 1992,
+            "releaseDate": "1992-01-01",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016581717725",
+            "label": "℗ 2006 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/ae/2b/38/ae2b38e3-20c3-76ec-29da-f2ffb7f6f142/782388046367_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500004000
+      },
+      {
+            "id": "seed_33",
+            "artist": "KMFDM",
+            "title": "Naïve / Hell To Go",
+            "year": null,
+            "releaseDate": "",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016581721326",
+            "label": "Wax Trax! Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/rl3k3mboXLc1JlQhDaIrLfRgMvcHUFKyDaCyoWKdqpo/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwOTU5/OS0xNzU2NTk1MzEz/LTE0MTEuanBlZw.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500003000
+      },
+      {
+            "id": "seed_34",
+            "artist": "KMFDM",
+            "title": "What Do You Know, Deutschland?",
+            "year": 1986,
+            "releaseDate": "1986-01-01",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "782388043922",
+            "label": "℗ 2006 Metropolis Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/40/a3/cc/40a3cc07-4dba-21ab-d352-646e9f6e0bf8/782388043960_Cover.jpg/600x600bb.jpg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500002000
+      },
+      {
+            "id": "seed_35",
+            "artist": "KMFDM",
+            "title": "Xtort",
+            "year": 1996,
+            "releaseDate": "1996",
+            "format": "CD",
+            "genre": "Electronic",
+            "status": "W kolekcji",
+            "barcode": "016581724228",
+            "label": "Wax Trax! Records",
+            "country": "",
+            "edition": "",
+            "catno": "",
+            "notes": "",
+            "coverUrl": "https://i.discogs.com/3RAgCWC7HncGXVVuPyGtXP2-Nz5-uXLvQePNm5Iq9P8/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI3ODI5/Nzc5LTE3NTY1NzAx/NDYtNDY0MC5qcGVn.jpeg",
+            "isPrimary": false,
+            "groupId": "",
+            "isDemo": false,
+            "createdAt": 1735500001000
       }
-    ];
+];
 
     // ---------- Local DB (IndexedDB with localStorage fallback) ----------
     const DB_NAME = 'plytoteka_db';
@@ -2007,6 +2833,19 @@
       });
     }
 
+    async function dbClear() {
+      if (useLS || !idb) {
+        try { localStorage.setItem(LS_KEY, '[]'); } catch {}
+        return;
+      }
+      return new Promise((resolve) => {
+        const tx = idb.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).clear();
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+      });
+    }
+
     // ---------- App State ----------
     const ALLOWED_VIEWS = ['standard', 'compact', 'covers', 'coverflow', 'list'];
     let storedView = localStorage.getItem('plytoteka_view') || 'standard';
@@ -2040,6 +2879,100 @@
         const isOn = b.dataset.hapticsChoice === 'on';
         b.classList.toggle('active', isOn === hapticsEnabled);
       });
+    }
+
+    const WIKI_DESC_KEY = 'plytoteka_wiki_desc_v1';
+    const WIKI_MISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+    let wikiDescEnabled = localStorage.getItem(WIKI_DESC_KEY) !== 'off';
+
+    function syncWikiButtons() {
+      document.querySelectorAll('[data-wiki-choice]').forEach((b) => {
+        const isOn = b.dataset.wikiChoice === 'on';
+        b.classList.toggle('active', isOn === wikiDescEnabled);
+      });
+    }
+
+    const GROUP_EDITIONS_KEY = 'plytoteka_group_editions_v1';
+    let groupEditionsEnabled = localStorage.getItem(GROUP_EDITIONS_KEY) !== 'off';
+
+    function syncGroupButtons() {
+      document.querySelectorAll('[data-group-choice]').forEach((b) => {
+        const isOn = b.dataset.groupChoice === 'on';
+        b.classList.toggle('active', isOn === groupEditionsEnabled);
+      });
+    }
+
+    function getAlbumGroupKey(alb) {
+      if (!alb) return '';
+      const gid = String(alb.groupId || '').trim();
+      if (gid) return `manual:${gid}`;
+      const nt = normalizeAlbumTitle(alb.title);
+      if (!nt) return `id:${alb.id}`;
+      return `rk:${normalizeArtistName(alb.artist)}|${nt}`;
+    }
+
+    function getSiblingEditions(alb) {
+      if (!alb) return [];
+      const gk = getAlbumGroupKey(alb);
+      const sibs = albums.filter((x) => getAlbumGroupKey(x) === gk);
+      sibs.sort((a, b) => {
+        const pDiff = (b.isPrimary ? 1 : 0) - (a.isPrimary ? 1 : 0);
+        if (pDiff !== 0) return pDiff;
+        const cDiff = (safeImg(b.coverUrl) ? 1 : 0) - (safeImg(a.coverUrl) ? 1 : 0);
+        if (cDiff !== 0) return cDiff;
+        const dDiff = releaseDateSortValue(a, 99999999) - releaseDateSortValue(b, 99999999);
+        if (dDiff !== 0) return dDiff;
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+      return sibs;
+    }
+
+    function pickPrimaryEdition(editions) {
+      if (!editions || !editions.length) return null;
+      return editions.find((e) => e.isPrimary) || editions.find((e) => safeImg(e.coverUrl)) || editions[0];
+    }
+
+    function getSharedWikiInfo(editions) {
+      for (const e of (editions || [])) {
+        if (e && e.description) {
+          return {
+            description: e.description,
+            descriptionSource: e.descriptionSource || 'Wikipedia',
+            descriptionUrl: e.descriptionUrl || '',
+            descriptionStatus: 'ok',
+            descriptionCheckedAt: e.descriptionCheckedAt || 0
+          };
+        }
+      }
+      return null;
+    }
+
+    function formatUniqueFormats(editions) {
+      const seen = [];
+      for (const e of (editions || [])) {
+        const f = String(e.format || 'CD').trim();
+        if (f && !seen.includes(f)) seen.push(f);
+      }
+      return seen.length ? seen : ['CD'];
+    }
+
+    function getEditionChipLabel(ed, idx) {
+      const parts = [ed.format || 'CD'];
+      if (ed.country) parts.push(ed.country);
+      else if (ed.edition) parts.push(ed.edition);
+      if (ed.barcode && ed.barcode.length >= 4) parts.push(`…${ed.barcode.slice(-4)}`);
+      else if (ed.catno) parts.push(ed.catno);
+      else if (ed.year) parts.push(String(ed.year));
+      if (parts.length === 1) parts.push(`wyd. ${idx + 1}`);
+      return parts.join(' • ');
+    }
+
+    function albumSearchHaystack(a) {
+      return `${a.artist || ''} ${a.title || ''} ${a.barcode || ''} ${a.country || ''} ${a.edition || ''} ${a.catno || ''} ${a.genre || ''} ${a.label || ''} ${a.notes || ''}`.toLowerCase();
+    }
+
+    function getTotalAlbumGroupsCount() {
+      return new Set(albums.map(getAlbumGroupKey)).size;
     }
 
     const LIST_SORT_KEY = 'plytoteka_list_sort_v1';
@@ -2753,6 +3686,7 @@
     function switchMainTab(tabName) {
       const allowed = ['collection', 'discographies', 'radar', 'more'];
       activeTab = allowed.includes(tabName) ? tabName : 'collection';
+      if (activeTab !== 'collection') cancelCoverFlowDescTask();
 
       allowed.forEach((name) => {
         $('view-' + name).classList.toggle('hidden', name !== activeTab);
@@ -3252,19 +4186,60 @@
     }
 
     // ---------- Filtering, Sorting & Rendering ----------
+    function buildDisplayEntry(editions) {
+      const primary = pickPrimaryEdition(editions) || editions[0];
+      const formats = formatUniqueFormats(editions);
+      const sharedWiki = getSharedWikiInfo(editions);
+      const latestCreated = Math.max(...editions.map((e) => e.createdAt || 0));
+      return {
+        ...primary,
+        description: primary.description || sharedWiki?.description || '',
+        descriptionSource: primary.description ? (primary.descriptionSource || 'Wikipedia') : (sharedWiki?.descriptionSource || ''),
+        descriptionUrl: primary.description ? (primary.descriptionUrl || '') : (sharedWiki?.descriptionUrl || ''),
+        _editions: editions,
+        _editionCount: editions.length,
+        _formats: formats,
+        _formatLabel: formats.join(' / '),
+        _latestCreatedAt: latestCreated
+      };
+    }
+
     function getFiltered() {
       const q = $('search-input').value.trim().toLowerCase();
       const fmt = $('filter-format').value;
       const sort = currentView === 'list' ? listSortMode : $('sort-by').value;
 
-      const list = albums.filter((a) => {
-        if (fmt && a.format !== fmt) return false;
-        if (q) {
-          const hay = `${a.artist} ${a.title} ${a.barcode} ${a.genre} ${a.label} ${a.notes}`.toLowerCase();
-          if (!hay.includes(q)) return false;
+      let list;
+      if (groupEditionsEnabled) {
+        const grouped = new Map();
+        for (const a of albums) {
+          const gk = getAlbumGroupKey(a);
+          if (!grouped.has(gk)) grouped.set(gk, []);
+          grouped.get(gk).push(a);
         }
-        return true;
-      });
+        list = [];
+        for (const rawEds of grouped.values()) {
+          if (fmt && !rawEds.some((e) => e.format === fmt)) continue;
+          if (q && !rawEds.some((e) => albumSearchHaystack(e).includes(q))) continue;
+          const sortedEds = getSiblingEditions(rawEds[0]);
+          list.push(buildDisplayEntry(sortedEds));
+        }
+      } else {
+        list = albums
+          .filter((a) => {
+            if (fmt && a.format !== fmt) return false;
+            if (q && !albumSearchHaystack(a).includes(q)) return false;
+            return true;
+          })
+          .map((a) => ({
+            ...a,
+            _editions: [a],
+            _editionCount: 1,
+            _formats: [a.format || 'CD'],
+            _formatLabel: a.format || 'CD',
+            _latestCreatedAt: a.createdAt || 0
+          }));
+      }
 
       list.sort((a, b) => {
         if (sort === 'artist') {
@@ -3277,7 +4252,7 @@
         }
         if (sort === 'year_desc') return releaseDateSortValue(b, 0) - releaseDateSortValue(a, 0);
         if (sort === 'year_asc') return releaseDateSortValue(a, 99999999) - releaseDateSortValue(b, 99999999);
-        return (b.createdAt || 0) - (a.createdAt || 0);
+        return (b._latestCreatedAt || b.createdAt || 0) - (a._latestCreatedAt || a.createdAt || 0);
       });
       return list;
     }
@@ -3314,7 +4289,8 @@
                    <span>${isFetching ? 'Szukam...' : 'Brak okładki'}</span>
                  </div>`
             }
-            <span class="badge-format">${esc(a.format || 'CD')}</span>
+            <span class="badge-format">${esc(a._formatLabel || a.format || 'CD')}</span>
+            ${a._editionCount > 1 ? `<span class="badge-editions" title="${a._editionCount} wyd. w kolekcji" data-short="${a._editionCount}×">${a._editionCount} wyd.</span>` : ''}
             ${isFetching ? `<div class="badge-status"><span class="spinner"></span><span>Szukam okładki...</span></div>` : ''}
             </div>
           </div>
@@ -3325,14 +4301,361 @@
           </div>
           <div class="list-extra">
             <span class="list-date" title="Data wydania">${esc(dateLabel || '—')}</span>
-            <span class="list-fmt">${esc(a.format || '')}</span>
+            ${a._editionCount > 1 ? `<span class="list-editions" title="Liczba wydań">${a._editionCount} wyd.</span>` : ''}
+            <span class="list-fmt">${esc(a._formatLabel || a.format || '')}</span>
           </div>
         </article>`;
     }
 
     let lastRandomAlbumId = '';
 
+    // ---------- Wikipedia Short Album Description (PL -> EN, cached locally) ----------
+    let cfDescTimer = null;
+    let cfDescReqSeq = 0;
+    let cfActiveAlbumId = '';
+    const wikiInFlight = new Map();
+
+    function cancelCoverFlowDescTask() {
+      if (cfDescTimer) {
+        clearTimeout(cfDescTimer);
+        cfDescTimer = null;
+      }
+      cfDescReqSeq++;
+    }
+
+    function safeWikiUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (/^https:\/\/(pl|en)\.wikipedia\.org\//i.test(trimmed)) return trimmed;
+      return '';
+    }
+
+    function foldTextForMatch(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/ł/g, 'l')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/&/g, ' and ')
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function cleanTitleForWiki(title) {
+      let s = String(title || '').trim();
+      s = s.replace(/\s*[-–—]\s*(single|ep)\s*$/i, '');
+      s = s.replace(/\s*[\(\[]\s*([^\)\]]*?)\s*[\)\]]/g, (full, inner) => {
+        if (/\b(remaster|remastered|deluxe|expanded|special|anniversary|bonus|edition|reissue|mono|stereo|explicit|clean|collector|limited|super deluxe|legacy|international|digital|standard|imported|original recording|versions?|tracks?|vinyl|winyl|cd|lp|reedycja|edycja|wydanie|poszerzon\w*|specjaln\w*)\b/i.test(inner)) {
+          return '';
+        }
+        return full;
+      });
+      s = s.replace(/\s*[-–—:]\s*(\d{4}\s+)?(remaster(ed)?|\d+th anniversary|deluxe|expanded|special|bonus|reissue).*$/i, '');
+      return s.replace(/^["'„”]+|["'„”]+$/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function cleanArtistForWiki(artist) {
+      let s = String(artist || '').trim();
+      s = s.replace(/\s*[\(\[]\s*(feat\.?|ft\.?|featuring)\b[^\)\]]*[\)\]]/gi, '');
+      s = s.replace(/\s+(feat\.?|ft\.?|featuring)\s+.*$/i, '');
+      return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function stripHtmlTags(s) {
+      return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    }
+
+    function extractSignificantTokens(text, minLen = 3) {
+      const stop = new Set(['the', 'and', 'for', 'with', 'from', 'that', 'this', 'your', 'are', 'nie', 'jest', 'oraz', 'jako', 'przez', 'przy', 'pod', 'nad', 'bez']);
+      return foldTextForMatch(text)
+        .split(' ')
+        .filter((w) => w.length >= minLen && !stop.has(w));
+    }
+
+    function matchesArtistInText(artistNorm, haystackNorm) {
+      if (!artistNorm) return false;
+      if (haystackNorm.includes(artistNorm)) return true;
+      const tokens = artistNorm.split(' ').filter((t) => t.length >= 2 && t !== 'the' && t !== 'and');
+      if (!tokens.length) return false;
+      if (tokens.length === 1) return haystackNorm.includes(tokens[0]);
+      // For multi-word names, require all tokens OR last word (>=4 chars) when artist is e.g. "Miles Davis" -> "davis"
+      const allHit = tokens.every((t) => haystackNorm.includes(t));
+      if (allHit) return true;
+      const last = tokens[tokens.length - 1];
+      return last.length >= 5 && haystackNorm.includes(last);
+    }
+
+    function hasAlbumKeyword(text, lang) {
+      const s = String(text || '');
+      if (lang === 'pl') {
+        return /(?:^|[^a-ząćęłńóśźż0-9])(album|albumu|albumem|albumy|albumów|płyta|płyty|płytę|płytą|longplay|studyjn[a-ząćęłńóśźż]*|debiutanck[a-ząćęłńóśźż]*|koncertow[a-ząćęłńóśźż]*|kompilacj[a-ząćęłńóśźż]*|minialbum|ep|soundtrack|ścieżka dźwiękowa|krążek|wydawnictwo muzyczne|wydany|wydana)(?=$|[^a-ząćęłńóśźż0-9])/i.test(s);
+      }
+      return /(?:^|[^a-z0-9])(album|albums|studio album|debut album|live album|compilation|extended play|ep|lp|mixtape|soundtrack|record|released)(?=$|[^a-z0-9])/i.test(s);
+    }
+
+    function isLikelyWrongArticleType(lead, lang, isSelfTitled) {
+      const l = String(lead || '').slice(0, 260);
+      if (lang === 'pl') {
+        if (/(?:^|\s)(to|jest|–|—|-)\s+([a-ząćęłńóśźż\-]+\s+){0,3}(zespół|grupa muzyczna|piosenkarz|piosenkarka|muzyk|raper|wokalist[a-ząćęłńóśźż]*|kompozytor|multiinstrumentalista|film|powieść|książka|serial|singel|singiel|utwór|piosenka|trasa koncertowa|gra komputerowa|gra wideo)(?=$|[^a-ząćęłńóśźż0-9])/i.test(l)) {
+          if (!/(?:^|[^a-ząćęłńóśźż0-9])(album|płyta|płytę|minialbum|longplay|ścieżka dźwiękowa|studyjn[a-ząćęłńóśźż]*)(?=$|[^a-ząćęłńóśźż0-9])/i.test(l.slice(0, 140))) return true;
+        }
+        if (isSelfTitled && /(?:^|[^a-ząćęłńóśźż0-9])(zespół|grupa muzyczna|formacja|duet)(?=$|[^a-ząćęłńóśźż0-9])/i.test(l.slice(0, 140)) && !/(?:^|[^a-ząćęłńóśźż0-9])(album|płyta|debiutancki|studyjny)(?=$|[^a-ząćęłńóśźż0-9])/i.test(l.slice(0, 100))) {
+          return true;
+        }
+      } else {
+        if (/\bis\s+(a|an|the)\s+([a-z\-]+\s+){0,4}(band|group|singer|musician|rapper|songwriter|composer|film|movie|novel|book|television series|tv series|single|song|track|concert tour|video game)\b/i.test(l)) {
+          if (!/\b(album|extended play|mixtape|soundtrack|lp|studio album)\b/i.test(l.slice(0, 150))) return true;
+        }
+        if (isSelfTitled && /\b(band|duo|trio|group)\b/i.test(l.slice(0, 120)) && !/\b(album|debut|studio album)\b/i.test(l.slice(0, 100))) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function trimWikiExtract(raw) {
+      let s = String(raw || '').replace(/\s+/g, ' ').trim();
+      if (!s) return '';
+      // Remove empty/trivial pronunciation clutter if right after title
+      s = s.replace(/\s*\(\s*[;,\s]*\)/g, '').trim();
+      // Prefer up to 3 concise sentences, max ~290 chars
+      const sentences = s.match(/[^.!?]+(?:[.!?]+|$)/g) || [s];
+      let out = '';
+      for (let i = 0; i < Math.min(3, sentences.length); i++) {
+        const piece = sentences[i].trim();
+        if (!piece) continue;
+        const candidate = out ? `${out} ${piece}` : piece;
+        if (candidate.length <= 290) {
+          out = candidate;
+        } else if (!out) {
+          const cut = piece.slice(0, 285);
+          const lastSpace = cut.lastIndexOf(' ');
+          out = (lastSpace > 120 ? cut.slice(0, lastSpace) : cut).replace(/[,;:\s]+$/, '') + '…';
+          break;
+        } else {
+          break;
+        }
+      }
+      return out.trim();
+    }
+
+    function scoreWikiSearchItem(item, titleNorm, artistNorm, lang) {
+      const rawTitle = String(item.title || '');
+      const snippet = stripHtmlTags(item.snippet || '');
+      const parenMatch = rawTitle.match(/\(([^)]+)\)\s*$/);
+      const paren = parenMatch ? parenMatch[1] : '';
+      const baseTitle = parenMatch ? rawTitle.slice(0, parenMatch.index).trim() : rawTitle;
+      const baseNorm = foldTextForMatch(baseTitle);
+      const parenNorm = foldTextForMatch(paren);
+      const snippetNorm = foldTextForMatch(snippet);
+      const isSelfTitled = !!titleNorm && !!artistNorm && titleNorm === artistNorm;
+
+      // Hard exclusions via disambiguator
+      if (/\b(ujednoznacznienie|disambiguation|singel|single|piosenka|song|utwor|trasa|tour|film|movie|serial|tv series|ksiazka|novel|book|dyskografia|discography|zespol|band|musician|muzyk|piosenkarz|piosenkarka|singer|raper|rapper|video game|gra komputerowa|komiks|comic)\b/i.test(parenNorm)) {
+        return -999;
+      }
+
+      let score = 0;
+      if (baseNorm === titleNorm) {
+        score += 100;
+      } else if (titleNorm.length >= 3 && baseNorm.startsWith(titleNorm + ' ')) {
+        score += 45;
+      } else if (baseNorm.length >= 4 && titleNorm.startsWith(baseNorm + ' ')) {
+        score += 32;
+      } else {
+        const tTokens = extractSignificantTokens(titleNorm, 3);
+        const hits = tTokens.filter((tok) => baseNorm.includes(tok));
+        if (tTokens.length >= 2 && hits.length === tTokens.length) score += 38;
+        else return -999;
+      }
+
+      const hasAlbumParen = /\b(album|plyta|lp|ep|minialbum|soundtrack|sciezka dzwiekowa)\b/i.test(parenNorm);
+      if (hasAlbumParen) score += 65;
+
+      const artistInParen = matchesArtistInText(artistNorm, parenNorm);
+      const artistInSnippet = matchesArtistInText(artistNorm, snippetNorm);
+      if (artistInParen) score += 45;
+      else if (artistInSnippet) score += 35;
+
+      if (hasAlbumKeyword(snippet, lang)) score += 35;
+
+      if (isSelfTitled && !hasAlbumParen) score -= 35;
+      if (!artistInParen && !artistInSnippet && !isSelfTitled) score -= 30;
+
+      return score;
+    }
+
+    async function searchWikiLang(lang, rawTitle, rawArtist) {
+      const cleanTitle = cleanTitleForWiki(rawTitle);
+      const cleanArtist = cleanArtistForWiki(rawArtist);
+      const titleNorm = foldTextForMatch(cleanTitle);
+      const artistNorm = foldTextForMatch(cleanArtist);
+      if (!titleNorm) return { ok: true, found: null, networkError: false };
+
+      const isSelfTitled = !!artistNorm && titleNorm === artistNorm;
+      const queries = [];
+      if (cleanArtist) {
+        queries.push(`"${cleanTitle}" ${cleanArtist}`);
+        queries.push(`${cleanTitle} ${cleanArtist} album`);
+      } else {
+        queries.push(`"${cleanTitle}" album`);
+      }
+
+      const seenPageIds = new Set();
+      const candidates = [];
+      let hadNetworkSuccess = false;
+
+      for (let qi = 0; qi < queries.length; qi++) {
+        const srUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(queries[qi])}&srlimit=6&srnamespace=0&format=json&origin=*`;
+        const resp = await fetchJSONDetailed(srUrl, 7500);
+        if (!resp.ok) continue;
+        hadNetworkSuccess = true;
+        const rows = resp.data?.query?.search;
+        if (!Array.isArray(rows) || !rows.length) continue;
+
+        for (const row of rows) {
+          if (!row || !row.pageid || seenPageIds.has(row.pageid)) continue;
+          const sc = scoreWikiSearchItem(row, titleNorm, artistNorm, lang);
+          if (sc >= 60) {
+            seenPageIds.add(row.pageid);
+            candidates.push({ pageid: row.pageid, title: row.title, score: sc });
+          }
+        }
+        // Stop second search query if we already have a strong exact album hit
+        if (candidates.some((c) => c.score >= 165)) break;
+      }
+
+      if (!hadNetworkSuccess) return { ok: false, found: null, networkError: true };
+      if (!candidates.length) return { ok: true, found: null, networkError: false };
+
+      candidates.sort((a, b) => b.score - a.score);
+      const topIds = candidates.slice(0, 3).map((c) => c.pageid).join('|');
+      const exUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts|info|pageprops&inprop=url&exintro=1&explaintext=1&exchars=520&redirects=1&pageids=${encodeURIComponent(topIds)}&format=json&origin=*`;
+      const exResp = await fetchJSONDetailed(exUrl, 8000);
+      if (!exResp.ok) return { ok: false, found: null, networkError: true };
+
+      const pagesObj = exResp.data?.query?.pages || {};
+      for (const cand of candidates.slice(0, 3)) {
+        const page = pagesObj[String(cand.pageid)];
+        if (!page || page.missing !== undefined) continue;
+        if (page.pageprops && Object.prototype.hasOwnProperty.call(page.pageprops, 'disambiguation')) continue;
+        const rawExtract = String(page.extract || '').replace(/\s+/g, ' ').trim();
+        if (rawExtract.length < 40) continue;
+        if (isLikelyWrongArticleType(rawExtract, lang, isSelfTitled)) continue;
+        if (!hasAlbumKeyword(rawExtract, lang)) continue;
+        const extractFold = foldTextForMatch(page.title + ' ' + rawExtract);
+        if (artistNorm && !matchesArtistInText(artistNorm, extractFold)) continue;
+
+        const cleanDesc = trimWikiExtract(rawExtract);
+        const url = safeWikiUrl(page.fullurl || `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(String(page.title || '').replace(/ /g, '_'))}`);
+        if (cleanDesc) {
+          return {
+            ok: true,
+            networkError: false,
+            found: {
+              text: cleanDesc,
+              source: lang === 'pl' ? 'Wikipedia (PL)' : 'Wikipedia (EN)',
+              url
+            }
+          };
+        }
+      }
+
+      return { ok: true, found: null, networkError: false };
+    }
+
+    async function fetchWikiAlbumDescription(album, force = false) {
+      if (!album || !album.id || !album.title) return { status: 'miss', album };
+      if (!force) {
+        if (album.description) return { status: 'cached', album };
+        if (album.descriptionStatus === 'miss' && album.descriptionCheckedAt && (Date.now() - album.descriptionCheckedAt) < WIKI_MISS_TTL_MS) {
+          return { status: 'miss_cached', album };
+        }
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        return { status: 'offline', album };
+      }
+      if (wikiInFlight.has(album.id)) {
+        return wikiInFlight.get(album.id);
+      }
+
+      const task = (async () => {
+        let anyNetworkOk = false;
+        let found = null;
+        for (const lang of ['pl', 'en']) {
+          const res = await searchWikiLang(lang, album.title, album.artist || '');
+          if (res.ok) anyNetworkOk = true;
+          if (res.found) { found = res.found; break; }
+        }
+
+        const latest = albums.find((a) => a.id === album.id);
+        if (!latest) return { status: 'gone', album: null };
+
+        const sibsToSync = getSiblingEditions(latest);
+        const checkedAt = Date.now();
+        if (found) {
+          for (const sib of sibsToSync) {
+            sib.description = found.text;
+            sib.descriptionSource = found.source;
+            sib.descriptionUrl = found.url;
+            sib.descriptionStatus = 'ok';
+            sib.descriptionCheckedAt = checkedAt;
+            await dbPut(sib);
+          }
+          return { status: 'fetched', album: latest };
+        }
+        if (anyNetworkOk) {
+          for (const sib of sibsToSync) {
+            if (!sib.description) {
+              sib.descriptionStatus = 'miss';
+              sib.descriptionCheckedAt = checkedAt;
+              await dbPut(sib);
+            }
+          }
+          return { status: 'miss', album: latest };
+        }
+        return { status: 'network_error', album: latest };
+      })().finally(() => {
+        wikiInFlight.delete(album.id);
+      });
+
+      wikiInFlight.set(album.id, task);
+      return task;
+    }
+
+    function updateDetailWikiBox(alb) {
+      const textEl = $('d-wiki-text');
+      const linkEl = $('d-wiki-link');
+      const clearBtn = $('btn-clear-wiki');
+      const fetchBtn = $('btn-fetch-wiki');
+      if (!textEl || !linkEl || !clearBtn || !fetchBtn) return;
+
+      if (alb && alb.description) {
+        textEl.textContent = alb.description;
+        textEl.classList.remove('is-empty');
+        clearBtn.classList.remove('hidden');
+        fetchBtn.textContent = 'Odśwież';
+        const safeUrl = safeWikiUrl(alb.descriptionUrl);
+        if (safeUrl) {
+          linkEl.href = safeUrl;
+          linkEl.textContent = `${alb.descriptionSource || 'Wikipedia'} ↗`;
+          linkEl.classList.remove('hidden');
+        } else {
+          linkEl.classList.add('hidden');
+        }
+      } else {
+        textEl.textContent = alb && alb.descriptionStatus === 'miss'
+          ? 'Nie znaleziono pasującego opisu w Wikipedii (PL/EN).'
+          : 'Brak zapisanego opisu.';
+        textEl.classList.add('is-empty');
+        linkEl.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        fetchBtn.textContent = 'Pobierz z Wikipedii';
+      }
+    }
+
     function renderCoverFlow(container, list) {
+      cancelCoverFlowDescTask();
       let activeIdx = 0;
       container.innerHTML = `
         <div class="coverflow-shell">
@@ -3363,6 +4686,10 @@
             <div class="coverflow-title" id="cf-title"></div>
             <div class="coverflow-artist" id="cf-artist"></div>
             <div class="coverflow-sub" id="cf-sub"></div>
+            <div class="coverflow-desc-wrap hidden" id="cf-desc-wrap" role="button" tabindex="0" title="Dotknij, aby otworzyć szczegóły i pełny opis">
+              <div class="coverflow-desc" id="cf-desc"></div>
+              <div class="coverflow-desc-source" id="cf-desc-source"></div>
+            </div>
             <div class="coverflow-nav-row">
               <button type="button" class="btn btn-sm" id="cf-prev" aria-label="Poprzednia płyta">←</button>
               <span class="coverflow-counter" id="cf-counter">1 / ${list.length}</span>
@@ -3373,18 +4700,80 @@
 
       const track = $('cf-track');
       const items = Array.from(track.querySelectorAll('.cf-item'));
+      const descWrap = $('cf-desc-wrap');
+      const descEl = $('cf-desc');
+      const descSourceEl = $('cf-desc-source');
+
+      const paintDescBox = (a, state = 'idle') => {
+        if (!descWrap || !descEl || !descSourceEl) return;
+        if (state === 'loading') {
+          descWrap.classList.remove('hidden');
+          descWrap.classList.add('is-loading');
+          descEl.textContent = '';
+          descSourceEl.innerHTML = `<span class="spinner"></span><span>Szukam opisu w Wikipedii...</span>`;
+          return;
+        }
+        if (a && a.description) {
+          descWrap.classList.remove('hidden', 'is-loading');
+          descEl.textContent = a.description;
+          descSourceEl.textContent = `${a.descriptionSource || 'Wikipedia'} • dotknij po szczegóły`;
+          return;
+        }
+        if (a && !a.isDemo && a.notes && a.notes.trim()) {
+          descWrap.classList.remove('hidden', 'is-loading');
+          descEl.textContent = a.notes.trim();
+          descSourceEl.textContent = 'Twoja notatka';
+          return;
+        }
+        descWrap.classList.add('hidden');
+        descWrap.classList.remove('is-loading');
+        descEl.textContent = '';
+        descSourceEl.textContent = '';
+      };
+
+      const scheduleWikiFetch = (a) => {
+        cancelCoverFlowDescTask();
+        if (!a || !wikiDescEnabled) return;
+        if (a.description) return;
+        if (a.descriptionStatus === 'miss' && a.descriptionCheckedAt && (Date.now() - a.descriptionCheckedAt) < WIKI_MISS_TTL_MS) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
+        const reqSeq = cfDescReqSeq;
+        const targetId = a.id;
+        cfDescTimer = setTimeout(async () => {
+          cfDescTimer = null;
+          if (reqSeq !== cfDescReqSeq || currentView !== 'coverflow' || activeTab !== 'collection' || cfActiveAlbumId !== targetId) return;
+          paintDescBox(a, 'loading');
+          const realAlb = albums.find((x) => x.id === targetId) || a;
+          const res = await fetchWikiAlbumDescription(realAlb, false);
+          if (reqSeq !== cfDescReqSeq || currentView !== 'coverflow' || activeTab !== 'collection' || cfActiveAlbumId !== targetId) return;
+          if (res && res.album && res.album.description) {
+            paintDescBox(res.album, 'ready');
+          } else {
+            paintDescBox(res?.album || a, 'idle');
+          }
+        }, 550);
+      };
 
       const updateMeta = (idx) => {
         const a = list[idx];
         if (!a) return;
+        const changed = (a.id !== cfActiveAlbumId) || !descWrap.dataset.ready;
         activeIdx = idx;
+        cfActiveAlbumId = a.id;
+        descWrap.dataset.ready = '1';
         $('cf-title').textContent = a.title || 'Bez tytułu';
         $('cf-artist').textContent = a.artist || 'Nieznany wykonawca';
-        const parts = [formatReleaseDate(a), a.format, a.genre].filter(Boolean);
+        const edBadge = a._editionCount > 1 ? `${a._editionCount} wyd.` : '';
+        const parts = [formatReleaseDate(a), a._formatLabel || a.format, a.genre, a.label, edBadge].filter(Boolean);
         $('cf-sub').textContent = parts.join(' • ');
         $('cf-counter').textContent = `${idx + 1} / ${list.length}`;
         $('cf-prev').disabled = idx <= 0;
         $('cf-next').disabled = idx >= list.length - 1;
+        if (changed) {
+          paintDescBox(a, 'idle');
+          scheduleWikiFetch(a);
+        }
       };
 
       const applyTransforms = () => {
@@ -3446,19 +4835,34 @@
         };
       });
 
+      descWrap.onclick = () => {
+        if (descWrap.classList.contains('is-loading')) return;
+        const a = list[activeIdx];
+        if (a) openDetail(a.id);
+      };
+      descWrap.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (!descWrap.classList.contains('is-loading') && list[activeIdx]) openDetail(list[activeIdx].id);
+        }
+      };
+
       $('cf-prev').onclick = () => scrollToIdx(activeIdx - 1);
       $('cf-next').onclick = () => scrollToIdx(activeIdx + 1);
 
+      cfActiveAlbumId = '';
       requestAnimationFrame(() => applyTransforms());
     }
 
     function render() {
+      if (currentView !== 'coverflow') cancelCoverFlowDescTask();
       const missing = albums.filter((a) => !safeImg(a.coverUrl)).length;
       $('missing-count').textContent = missing;
       $('btn-backfill').classList.toggle('hidden', missing === 0);
 
-      const demos = albums.filter((a) => a.isDemo).length;
       const withCover = albums.length - missing;
+      const totalGroups = getTotalAlbumGroupsCount();
+      const isGroupedActive = groupEditionsEnabled && totalGroups !== albums.length;
       const list = getFiltered();
 
       // Update utility strip & Radar badge visibility
@@ -3479,15 +4883,14 @@
       }
 
       $('stats-strip').innerHTML = `
-        <span>Łącznie: <strong>${albums.length}</strong></span>
+        ${isGroupedActive
+          ? `<span>Albumy: <strong>${totalGroups}</strong> <span style="opacity:0.78;">(${albums.length} egz.)</span></span>`
+          : `<span>Łącznie: <strong>${albums.length}</strong></span>`}
         <span>Z okładką: <strong>${withCover}</strong></span>
-        <span>Bez okładki: <strong>${missing}</strong></span>
-        ${list.length !== albums.length ? `<span>Widoczne: <strong>${list.length}</strong></span>` : ''}
+        ${missing ? `<span>Bez okładki: <strong>${missing}</strong></span>` : ''}
+        ${(isGroupedActive ? list.length !== totalGroups : list.length !== albums.length) ? `<span>Widoczne: <strong>${list.length}</strong></span>` : ''}
         ${singleArtistName ? `<button class="disco-inline-link" id="inline-open-disco" type="button">Dyskografia: ${esc(singleArtistName)} →</button>` : ''}
-        ${demos ? `<button class="demo-banner" id="inline-clear-demo" type="button">Przykładowe płyty: ${demos} • Usuń</button>` : ''}
       `;
-      const inlineClear = $('inline-clear-demo');
-      if (inlineClear) inlineClear.onclick = clearDemos;
       const inlineDisco = $('inline-open-disco');
       if (inlineDisco) inlineDisco.onclick = () => openArtistDiscographyInTab(singleArtistName);
 
@@ -3551,6 +4954,11 @@
     function closeModal(id) {
       $(id).classList.add('hidden');
       if (id === 'modal-add') stopScanner();
+      if (id === 'modal-detail') {
+        isCreatingEdition = false;
+        editionDraftGroupKey = '';
+        editionDraftSharedWiki = null;
+      }
       if (id === 'modal-dice') {
         if (diceTimer) { clearTimeout(diceTimer); diceTimer = null; }
         try {
@@ -3668,11 +5076,68 @@
         : `<div class="cover-placeholder"><span>Brak okładki</span></div>`;
     }
 
-    function openDetail(id) {
-      const alb = albums.find((a) => a.id === id);
-      if (!alb) return;
-      activeDetailId = id;
-      currentDetailDiscoArtist = alb.artist || '';
+    let isCreatingEdition = false;
+    let editionDraftGroupKey = '';
+    let editionDraftSharedWiki = null;
+
+    function renderDetailEditionBar(alb) {
+      const bar = $('d-edition-bar');
+      const chipsEl = $('d-edition-chips');
+      const labelEl = $('d-edition-bar-label');
+      const primaryBtn = $('btn-set-primary-edition');
+      const draftNote = $('d-edition-draft-note');
+      const delBtn = $('btn-delete-album');
+      const saveBtn = $('btn-save-detail');
+      if (!bar || !chipsEl) return;
+
+      const sibs = isCreatingEdition
+        ? albums.filter((x) => getAlbumGroupKey(x) === editionDraftGroupKey)
+        : getSiblingEditions(alb);
+      const primary = pickPrimaryEdition(sibs);
+
+      bar.classList.remove('hidden');
+      if (isCreatingEdition) {
+        labelEl.textContent = `Wydania w kolekcji (${sibs.length} + nowe)`;
+        primaryBtn.classList.add('hidden');
+        draftNote.classList.remove('hidden');
+        delBtn.classList.add('hidden');
+        saveBtn.textContent = 'Zapisz nowe wydanie';
+      } else {
+        labelEl.textContent = sibs.length > 1 ? `Wydania w kolekcji (${sibs.length})` : 'Wydanie w kolekcji';
+        draftNote.classList.add('hidden');
+        delBtn.classList.remove('hidden');
+        delBtn.textContent = sibs.length > 1 ? 'Usuń to wydanie' : 'Usuń płytę';
+        saveBtn.textContent = 'Zapisz zmiany';
+        const showSetPrimary = sibs.length > 1 && primary && primary.id !== alb.id;
+        primaryBtn.classList.toggle('hidden', !showSetPrimary);
+      }
+
+      const chipsHtml = sibs.map((ed, idx) => {
+        const isActive = !isCreatingEdition && ed.id === alb.id;
+        const isMain = sibs.length > 1 && primary && primary.id === ed.id;
+        const lbl = getEditionChipLabel(ed, idx);
+        return `<button type="button" class="edition-chip ${isActive ? 'active' : ''}" data-ed-id="${esc(ed.id)}" title="${isMain ? 'Główne wydanie' : 'Wybierz wydanie'}">${isMain ? '★ ' : ''}${esc(lbl)}</button>`;
+      }).join('');
+      const addChip = `<button type="button" class="edition-chip is-add ${isCreatingEdition ? 'active' : ''}" id="btn-add-edition">+ Dodaj wydanie</button>`;
+      chipsEl.innerHTML = chipsHtml + addChip;
+
+      chipsEl.querySelectorAll('[data-ed-id]').forEach((btn) => {
+        btn.onclick = () => {
+          const targetId = btn.dataset.edId;
+          if (!isCreatingEdition && targetId === activeDetailId) return;
+          openDetail(targetId);
+        };
+      });
+      const addBtn = $('btn-add-edition');
+      if (addBtn) {
+        addBtn.onclick = () => {
+          const base = isCreatingEdition ? sibs[0] : alb;
+          if (base) startNewEditionDraft(base);
+        };
+      }
+    }
+
+    function populateDetailForm(alb, sharedWikiObj = null) {
       $('detail-modal-sub').textContent = `${alb.artist || ''} ${alb.title ? '— ' + alb.title : ''}`.trim();
       $('d-artist').value = alb.artist || '';
       $('d-title').value = alb.title || '';
@@ -3682,17 +5147,117 @@
       $('d-status').value = alb.status || 'W kolekcji';
       $('d-barcode').value = alb.barcode || '';
       $('d-label').value = alb.label || '';
+      $('d-country').value = alb.country || '';
+      $('d-edition').value = alb.edition || '';
+      $('d-catno').value = alb.catno || '';
       $('d-cover').value = alb.coverUrl || '';
       $('d-notes').value = alb.notes || '';
+      const wikiViewAlb = alb.description ? alb : (sharedWikiObj ? { ...alb, ...sharedWikiObj } : alb);
+      updateDetailWikiBox(wikiViewAlb);
       $('d-candidates-wrap').classList.add('hidden');
       $('d-candidates').innerHTML = '';
       updateDetailCoverPreview(alb.coverUrl);
+    }
+
+    function startNewEditionDraft(baseAlb) {
+      const sibs = getSiblingEditions(baseAlb);
+      isCreatingEdition = true;
+      editionDraftGroupKey = getAlbumGroupKey(baseAlb);
+      editionDraftSharedWiki = getSharedWikiInfo(sibs);
+      const draft = {
+        artist: baseAlb.artist || '',
+        title: baseAlb.title || '',
+        releaseDate: normalizeReleaseDate(baseAlb.releaseDate || baseAlb.year || ''),
+        year: baseAlb.year,
+        format: baseAlb.format || 'CD',
+        genre: baseAlb.genre || '',
+        status: 'W kolekcji',
+        barcode: '',
+        label: baseAlb.label || '',
+        country: '',
+        edition: '',
+        catno: '',
+        coverUrl: baseAlb.coverUrl || '',
+        notes: ''
+      };
+      populateDetailForm(draft, editionDraftSharedWiki);
+      renderDetailEditionBar(baseAlb);
+      toast('Uzupełnij dane nowego wydania i kliknij „Zapisz nowe wydanie”.');
+    }
+
+    function openDetail(id) {
+      const alb = albums.find((a) => a.id === id);
+      if (!alb) return;
+      isCreatingEdition = false;
+      editionDraftGroupKey = '';
+      editionDraftSharedWiki = null;
+      activeDetailId = id;
+      currentDetailDiscoArtist = alb.artist || '';
+      const sibs = getSiblingEditions(alb);
+      const sharedWiki = getSharedWikiInfo(sibs);
+      populateDetailForm(alb, sharedWiki);
+      renderDetailEditionBar(alb);
       switchDetailTab('info');
       openModal('modal-detail');
     }
 
+    $('btn-set-primary-edition').onclick = async () => {
+      if (isCreatingEdition || !activeDetailId) return;
+      const alb = albums.find((a) => a.id === activeDetailId);
+      if (!alb) return;
+      const sibs = getSiblingEditions(alb);
+      for (const s of sibs) {
+        s.isPrimary = (s.id === alb.id);
+        await dbPut(s);
+      }
+      renderDetailEditionBar(alb);
+      render();
+      toast('Ustawiono jako główne wydanie.');
+    };
+
     $('d-cover').oninput = () => updateDetailCoverPreview($('d-cover').value);
     $('btn-clear-cover').onclick = () => { $('d-cover').value = ''; updateDetailCoverPreview(''); };
+
+    $('btn-fetch-wiki').onclick = async () => {
+      const alb = albums.find((a) => a.id === activeDetailId);
+      if (!alb) return;
+      const btn = $('btn-fetch-wiki');
+      const prevTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Szukam...';
+      const tmp = { ...alb, artist: $('d-artist').value.trim() || alb.artist, title: $('d-title').value.trim() || alb.title };
+      const res = await fetchWikiAlbumDescription(tmp, true);
+      btn.disabled = false;
+      if (res && res.status === 'fetched' && res.album) {
+        updateDetailWikiBox(res.album);
+        toast(`Pobrano opis: ${res.album.descriptionSource || 'Wikipedia'}.`);
+      } else if (res && res.status === 'offline') {
+        btn.textContent = prevTxt;
+        toast('Brak połączenia z internetem.');
+      } else if (res && res.status === 'network_error') {
+        btn.textContent = prevTxt;
+        toast('Nie udało się połączyć z Wikipedią.');
+      } else {
+        updateDetailWikiBox(res?.album || alb);
+        toast('Nie znaleziono pasującego artykułu w Wikipedii (PL/EN).');
+      }
+    };
+
+    $('btn-clear-wiki').onclick = async () => {
+      const alb = albums.find((a) => a.id === activeDetailId);
+      if (!alb) return;
+      const sibs = getSiblingEditions(alb);
+      for (const s of sibs) {
+        delete s.description;
+        delete s.descriptionSource;
+        delete s.descriptionUrl;
+        delete s.descriptionStatus;
+        delete s.descriptionCheckedAt;
+        await dbPut(s);
+      }
+      updateDetailWikiBox(alb);
+      toast('Usunięto zapisany opis z Wikipedii.');
+    };
 
     $('d-cover-file').onchange = async (e) => {
       const file = e.target.files?.[0];
@@ -3744,16 +5309,68 @@
     };
 
     $('btn-save-detail').onclick = async () => {
-      const alb = albums.find((a) => a.id === activeDetailId);
-      if (!alb) return;
-      alb.artist = $('d-artist').value.trim();
-      alb.title = $('d-title').value.trim();
+      const nextArtist = $('d-artist').value.trim();
+      const nextTitle = $('d-title').value.trim();
       const rawDate = $('d-release-date').value.trim();
       const normDate = normalizeReleaseDate(rawDate);
       if (rawDate && !normDate) {
         toast('Wpisz datę jako RRRR-MM-DD, DD.MM.RRRR lub sam rok (np. 1997).');
         return;
       }
+
+      if (isCreatingEdition) {
+        if (!nextArtist && !nextTitle) {
+          toast('Podaj wykonawcę lub tytuł.');
+          return;
+        }
+        const newEd = {
+          id: uid(),
+          artist: nextArtist,
+          title: nextTitle,
+          releaseDate: normDate,
+          year: extractYear(normDate),
+          format: $('d-format').value,
+          genre: $('d-genre').value.trim(),
+          status: $('d-status').value,
+          barcode: $('d-barcode').value.trim(),
+          label: $('d-label').value.trim(),
+          country: $('d-country').value.trim(),
+          edition: $('d-edition').value.trim(),
+          catno: $('d-catno').value.trim(),
+          coverUrl: safeImg($('d-cover').value),
+          notes: $('d-notes').value.trim(),
+          isPrimary: false,
+          groupId: editionDraftGroupKey.startsWith('manual:') ? editionDraftGroupKey.slice(7) : '',
+          createdAt: Date.now(),
+          isDemo: false
+        };
+        if (editionDraftSharedWiki) {
+          Object.assign(newEd, editionDraftSharedWiki);
+        }
+        albums.push(newEd);
+        await dbPut(newEd);
+        isCreatingEdition = false;
+        editionDraftGroupKey = '';
+        editionDraftSharedWiki = null;
+        activeDetailId = newEd.id;
+        closeModal('modal-detail');
+        render();
+        if (activeTab === 'more') renderMoreView();
+        toast('Dodano nowe wydanie.');
+        return;
+      }
+
+      const alb = albums.find((a) => a.id === activeDetailId);
+      if (!alb) return;
+      if (foldTextForMatch(nextArtist) !== foldTextForMatch(alb.artist) || foldTextForMatch(nextTitle) !== foldTextForMatch(alb.title)) {
+        delete alb.description;
+        delete alb.descriptionSource;
+        delete alb.descriptionUrl;
+        delete alb.descriptionStatus;
+        delete alb.descriptionCheckedAt;
+      }
+      alb.artist = nextArtist;
+      alb.title = nextTitle;
       alb.releaseDate = normDate;
       alb.year = extractYear(normDate);
       alb.format = $('d-format').value;
@@ -3761,23 +5378,34 @@
       alb.status = $('d-status').value;
       alb.barcode = $('d-barcode').value.trim();
       alb.label = $('d-label').value.trim();
+      alb.country = $('d-country').value.trim();
+      alb.edition = $('d-edition').value.trim();
+      alb.catno = $('d-catno').value.trim();
       alb.coverUrl = safeImg($('d-cover').value);
       alb.notes = $('d-notes').value.trim();
       await dbPut(alb);
       closeModal('modal-detail');
       render();
+      if (activeTab === 'more') renderMoreView();
       toast('Zapisano zmiany.');
     };
 
     $('btn-delete-album').onclick = async () => {
-      if (!activeDetailId) return;
-      if (!confirm('Usunąć ten album z kolekcji?')) return;
+      if (isCreatingEdition || !activeDetailId) return;
+      const alb = albums.find((a) => a.id === activeDetailId);
+      if (!alb) return;
+      const sibCount = getSiblingEditions(alb).length;
+      const promptMsg = sibCount > 1
+        ? 'Usunąć tylko to wydanie z kolekcji? Pozostałe wydania zostaną zachowane.'
+        : 'Usunąć ten album z kolekcji?';
+      if (!confirm(promptMsg)) return;
       await dbDelete(activeDetailId);
       albums = albums.filter((a) => a.id !== activeDetailId);
       activeDetailId = null;
       closeModal('modal-detail');
       render();
-      toast('Usunięto album.');
+      if (activeTab === 'more') renderMoreView();
+      toast(sibCount > 1 ? 'Usunięto wybrane wydanie.' : 'Usunięto album.');
     };
 
     // ---------- Backfill Modal ----------
@@ -3840,110 +5468,65 @@
       $('backfill-summary').textContent = `Zakończono. Pobrano okładek: ${found} z ${targets.length}.`;
     }
 
-    // ---------- Export / Import ----------
-    let pendingBackup = null;
-
-    function triggerAnchorDownload(content, filename, type) {
-      const blob = new Blob([content], { type });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = filename;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    // ---------- Export / Import (JSON only) ----------
+    function buildBackupJsonString() {
+      return JSON.stringify({
+        app: 'Płytoteka',
+        version: '0.9.6.2',
+        exportedAt: new Date().toISOString(),
+        albums
+      }, null, 2);
     }
 
-    function openBackupModal(content, filename, type) {
-      pendingBackup = { content, filename, type };
-      $('backup-modal-title').textContent = `Kopia zapasowa (${filename})`;
-      $('backup-text').value = content;
-      openModal('modal-backup');
+    function refreshExportTextarea() {
+      const area = $('backup-export-area');
+      if (!area) return '';
+      const payload = buildBackupJsonString();
+      area.value = payload;
+      return payload;
     }
 
-    async function downloadBlob(content, filename, type) {
-      if (isNativeApp) {
-        try {
-          const file = new File([content], filename, { type });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: filename });
-            return 'shared';
+    async function copyBackupJson(fromClearModal = false) {
+      const payload = refreshExportTextarea();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(payload);
+          toast('Skopiowano kod JSON do schowka.');
+          return true;
+        }
+      } catch {}
+      if (!fromClearModal) {
+        const area = $('backup-export-area');
+        if (area) {
+          area.focus();
+          area.select();
+          try {
+            document.execCommand('copy');
+            toast('Skopiowano kod JSON.');
+            return true;
+          } catch {
+            toast('Zaznaczono kod JSON — skopiuj go ręcznie.');
+            return false;
           }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return 'cancelled';
-        }
-        openBackupModal(content, filename, type);
-        return 'modal';
-      }
-      triggerAnchorDownload(content, filename, type);
-      return 'downloaded';
-    }
-
-    function csvCell(v) {
-      let s = String(v ?? '');
-      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
-      return `"${s.replace(/"/g, '""')}"`;
-    }
-
-    async function exportJSON() {
-      const date = new Date().toISOString().slice(0, 10);
-      const res = await downloadBlob(JSON.stringify({ app: 'Płytoteka', version: '0.9.6', exportedAt: new Date().toISOString(), albums }, null, 2), `plytoteka-${date}.json`, 'application/json');
-      if (res === 'downloaded') toast('Wyeksportowano kopię JSON.');
-      else if (res === 'shared') toast('Udostępniono kopię JSON.');
-    }
-
-    async function exportCSV() {
-      const cols = ['artist', 'title', 'year', 'releaseDate', 'format', 'genre', 'status', 'barcode', 'label', 'coverUrl', 'notes'];
-      const lines = [cols.join(',')];
-      for (const a of albums) lines.push(cols.map((c) => csvCell(a[c])).join(','));
-      const date = new Date().toISOString().slice(0, 10);
-      const res = await downloadBlob('\uFEFF' + lines.join('\r\n'), `plytoteka-${date}.csv`, 'text/csv;charset=utf-8');
-      if (res === 'downloaded') toast('Wyeksportowano plik CSV.');
-      else if (res === 'shared') toast('Udostępniono plik CSV.');
-    }
-
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], cell = '', inQuotes = false;
-      const src = text.replace(/^\uFEFF/, '');
-      for (let i = 0; i < src.length; i++) {
-        const ch = src[i];
-        if (inQuotes) {
-          if (ch === '"' && src[i + 1] === '"') { cell += '"'; i++; }
-          else if (ch === '"') inQuotes = false;
-          else cell += ch;
-        } else {
-          if (ch === '"') inQuotes = true;
-          else if (ch === ',') { row.push(cell); cell = ''; }
-          else if (ch === '\n' || ch === '\r') {
-            if (ch === '\r' && src[i + 1] === '\n') i++;
-            row.push(cell); cell = '';
-            if (row.some((c) => c.trim() !== '')) rows.push(row);
-            row = [];
-          } else cell += ch;
         }
       }
-      if (cell !== '' || row.length) { row.push(cell); if (row.some((c) => c.trim() !== '')) rows.push(row); }
-      if (rows.length < 2) return [];
-      const headers = rows[0].map((h) => h.trim());
-      return rows.slice(1).map((r) => {
-        const obj = {};
-        headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
-        return obj;
-      });
+      toast('Nie udało się skopiować automatycznie — użyj Kopiuj kod JSON w menu Więcej.');
+      return false;
     }
 
-    async function handleImport(file) {
-      if (!file) return;
-      const text = await file.text();
+    async function handleImportJsonText(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text) {
+        toast('Wklej najpierw kod JSON kolekcji.');
+        return;
+      }
       let incoming = [];
       try {
-        if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('{') || text.trim().startsWith('[')) {
-          const parsed = JSON.parse(text);
-          incoming = Array.isArray(parsed) ? parsed : (parsed.albums || []);
-        } else {
-          incoming = parseCSV(text);
-        }
+        const parsed = JSON.parse(text);
+        incoming = Array.isArray(parsed) ? parsed : (parsed.albums || []);
+        if (!Array.isArray(incoming)) throw new Error('bad');
       } catch {
-        toast('Nieprawidłowy format pliku importu.');
+        toast('Nieprawidłowy format JSON. Sprawdź wklejony tekst.');
         return;
       }
 
@@ -3951,6 +5534,7 @@
       const addedMissingIds = [];
       let added = 0, skipped = 0;
       for (const raw of incoming) {
+        if (!raw || typeof raw !== 'object') { skipped++; continue; }
         const alb = {
           id: uid(),
           artist: String(raw.artist || '').trim(),
@@ -3962,7 +5546,17 @@
           status: raw.status || 'W kolekcji',
           barcode: String(raw.barcode || '').trim(),
           label: String(raw.label || '').trim(),
+          country: String(raw.country || '').trim(),
+          edition: String(raw.edition || '').trim(),
+          catno: String(raw.catno || '').trim(),
           notes: String(raw.notes || '').trim(),
+          isPrimary: Boolean(raw.isPrimary),
+          groupId: String(raw.groupId || '').trim(),
+          description: String(raw.description || '').trim(),
+          descriptionSource: String(raw.descriptionSource || '').trim(),
+          descriptionUrl: safeWikiUrl(raw.descriptionUrl || ''),
+          descriptionStatus: raw.descriptionStatus === 'ok' || raw.descriptionStatus === 'miss' ? raw.descriptionStatus : (raw.description ? 'ok' : ''),
+          descriptionCheckedAt: Number(raw.descriptionCheckedAt) || 0,
           coverUrl: safeImg(raw.coverUrl || ''),
           createdAt: Date.now() + added,
           isDemo: false
@@ -3979,22 +5573,36 @@
 
       renderMoreView();
       switchMainTab('collection');
-      toast(`Zaimportowano: ${added} (pominięto duplikaty/błędne: ${skipped})`);
+      toast(`Zaimportowano: ${added} (pominięto duplikaty/błędne: ${skipped}).`);
       if (addedMissingIds.length && $('import-autofetch').checked) {
         openBackfill();
         runBackfill(addedMissingIds);
       }
     }
 
-    async function clearDemos() {
-      const demos = albums.filter((a) => a.isDemo);
-      if (!demos.length) { toast('Brak przykładowych wydań.'); return; }
-      for (const d of demos) await dbDelete(d.id);
-      albums = albums.filter((a) => !a.isDemo);
+    function openClearCollectionConfirm() {
+      if (!albums.length) {
+        toast('Kolekcja jest już pusta.');
+        return;
+      }
+      const totalGroups = getTotalAlbumGroupsCount();
+      const detail = totalGroups !== albums.length
+        ? `${albums.length} egz. (${totalGroups} ${totalGroups === 1 ? 'album' : 'albumów'})`
+        : `${albums.length} ${albums.length === 1 ? 'płyta' : (albums.length < 5 ? 'płyty' : 'płyt')}`;
+      $('confirm-clear-msg').innerHTML = `Czy na pewno chcesz usunąć całą kolekcję (<strong>${esc(detail)}</strong>)? Tej operacji nie można cofnąć bez wcześniejszego skopiowania kodu JSON.`;
+      openModal('modal-confirm-clear');
+    }
+
+    async function executeClearCollection() {
+      cancelCoverFlowDescTask();
+      await dbClear();
+      albums = [];
       localStorage.setItem(SEED_KEY, '1');
+      closeModal('modal-confirm-clear');
       render();
       if (activeTab === 'more') renderMoreView();
-      toast('Usunięto przykładowe płyty.');
+      else refreshExportTextarea();
+      toast('Wyczyszczono kolekcję.');
     }
 
     function syncListSortButtons() {
@@ -4031,6 +5639,29 @@
       });
       syncHapticsButtons();
 
+      document.querySelectorAll('[data-wiki-choice]').forEach((b) => {
+        b.onclick = () => {
+          wikiDescEnabled = b.dataset.wikiChoice !== 'off';
+          try { localStorage.setItem(WIKI_DESC_KEY, wikiDescEnabled ? 'on' : 'off'); } catch {}
+          syncWikiButtons();
+          if (!wikiDescEnabled) cancelCoverFlowDescTask();
+          toast(wikiDescEnabled ? 'Opisy z Wikipedii w Cover Flow włączone.' : 'Opisy z Wikipedii wyłączone (zapisane zostają).');
+        };
+      });
+      syncWikiButtons();
+
+      document.querySelectorAll('[data-group-choice]').forEach((b) => {
+        b.onclick = () => {
+          groupEditionsEnabled = b.dataset.groupChoice !== 'off';
+          try { localStorage.setItem(GROUP_EDITIONS_KEY, groupEditionsEnabled ? 'on' : 'off'); } catch {}
+          syncGroupButtons();
+          render();
+          if (activeTab === 'more') renderMoreView();
+          toast(groupEditionsEnabled ? 'Grupowanie wydań włączone.' : 'Grupowanie wydań wyłączone.');
+        };
+      });
+      syncGroupButtons();
+
     document.querySelectorAll('[data-list-sort]').forEach((b) => {
         b.classList.toggle('active', b.dataset.listSort === listSortMode);
       });
@@ -4048,12 +5679,17 @@
       for (const a of albums) formats[a.format || 'Inne'] = (formats[a.format || 'Inne'] || 0) + 1;
       const fmtText = Object.entries(formats).map(([k, v]) => `${k}: <strong>${v}</strong>`).join(' • ') || 'Brak danych';
       const missing = albums.filter((a) => !safeImg(a.coverUrl)).length;
+      const totalGroups = getTotalAlbumGroupsCount();
+      const countLabel = totalGroups !== albums.length
+        ? `Albumów: <strong>${totalGroups}</strong> (${albums.length} egz.)`
+        : `Albumów łącznie: <strong>${albums.length}</strong>`;
       $('menu-stats').innerHTML = `
         <strong>Statystyki kolekcji</strong><br/>
-        Albumów łącznie: <strong>${albums.length}</strong> • Bez okładki: <strong>${missing}</strong><br/>
+        ${countLabel} • Bez okładki: <strong>${missing}</strong><br/>
         Wykonawców: <strong>${getOwnedArtistMap().size}</strong> • Nośniki: ${fmtText}
       `;
       populateSettingsInputs();
+      refreshExportTextarea();
       updateRadarIndicators();
     }
 
@@ -4173,7 +5809,14 @@
     const runDiceAnimation = () => {
       if (!albums.length) { toast('Kolekcja jest pusta.'); return; }
       if (diceTimer) { clearTimeout(diceTimer); diceTimer = null; }
-      const pool = albums.length > 1 ? albums.filter((a) => a.id !== lastRandomAlbumId) : albums;
+      const sourcePool = groupEditionsEnabled
+        ? Array.from(albums.reduce((m, a) => {
+            const gk = getAlbumGroupKey(a);
+            if (!m.has(gk)) m.set(gk, pickPrimaryEdition(getSiblingEditions(a)) || a);
+            return m;
+          }, new Map()).values())
+        : albums;
+      const pool = sourcePool.length > 1 ? sourcePool.filter((a) => a.id !== lastRandomAlbumId) : sourcePool;
       const finalPick = pool[Math.floor(Math.random() * pool.length)];
       lastRandomAlbumId = finalPick.id;
       dicePickedAlbum = finalPick;
@@ -4228,126 +5871,24 @@
       closeModal('modal-dice');
     };
 
-    // SAF bridge (Android WebView window.PlytotekaSAF with browser fallback)
-    const safSave = async (filename, mimeType, content) => {
-      if (window.PlytotekaSAF && typeof window.PlytotekaSAF.saveFile === 'function') {
-        try {
-          window.PlytotekaSAF.saveFile(filename, mimeType, content);
-          toast('Otwarto okno zapisu SAF...');
-          return;
-        } catch {}
-      }
-      await downloadBlob(content, filename, mimeType);
-      toast('Użyto standardowego zapisu pliku.');
-    };
-
-    $('btn-saf-save-json').onclick = () => {
-      const date = new Date().toISOString().slice(0, 10);
-      const payload = JSON.stringify({ app: 'Płytoteka', version: '0.9.6', exportedAt: new Date().toISOString(), albums }, null, 2);
-      safSave(`plytoteka-${date}.json`, 'application/json', payload);
-    };
-
-    $('btn-saf-save-csv').onclick = () => {
-      const date = new Date().toISOString().slice(0, 10);
-      const headers = ['artist','title','releaseDate','year','format','country','edition','catno','genre','label','barcode','rating','status','notes','coverUrl'];
-      const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const rows = [headers.join(',')].concat(albums.map((a) => headers.map((h) => escCsv(a[h])).join(',')));
-      safSave(`plytoteka-${date}.csv`, 'text/csv', rows.join('\n'));
-    };
-
-    $('btn-saf-open').onclick = () => {
-      if (window.PlytotekaSAF && typeof window.PlytotekaSAF.openFile === 'function') {
-        window.PlytotekaSAF.openFile();
-        toast('Wybierz plik kopii zapasowej...');
-      } else {
-        $('import-file').click();
-      }
-    };
-
-    window.__plytotekaSafImported = async (filename, text) => {
-      if (!text) { toast('Plik jest pusty.'); return; }
-      const mime = (filename || '').toLowerCase().endsWith('.csv') ? 'text/csv' : 'application/json';
-      const fakeFile = new File([text], filename || 'backup.json', { type: mime });
-      await handleImport(fakeFile);
-    };
-
     $('scanner-reader').onclick = async () => {
       if (!html5Qr) return;
       await applyScannerAutofocus();
       toast('Doostrzanie...');
     };
 
-    const copyTextSafe = async (txt, label) => {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(txt);
-          toast(`Skopiowano ${label} do schowka.`);
-          return;
-        }
-      } catch {}
-      const ta = $('backup-paste-area');
-      ta.value = txt;
-      ta.focus();
-      ta.select();
-      try { document.execCommand('copy'); toast(`Skopiowano ${label}.`); }
-      catch { toast('Zaznaczono tekst w polu poniżej — skopiuj ręcznie.'); }
+    $('btn-export-json').onclick = () => {
+      refreshExportTextarea();
+      toast('Wygenerowano aktualny kod JSON.');
     };
-
-    $('btn-copy-json').onclick = () => {
-      const payload = JSON.stringify({ app: 'plytoteka', version: '0.9.6', exportedAt: new Date().toISOString(), albums }, null, 2);
-      copyTextSafe(payload, 'JSON');
-    };
-
-    $('btn-copy-csv').onclick = () => {
-      const headers = ['artist','title','releaseDate','year','format','genre','label','barcode','rating','status','notes','coverUrl'];
-      const escCsv = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-      const rows = [headers.join(',')].concat(
-        albums.map((a) => headers.map((h) => escCsv(a[h])).join(','))
-      );
-      copyTextSafe(rows.join('\n'), 'CSV');
-    };
-
-    $('btn-clear-paste').onclick = () => {
-      $('backup-paste-area').value = '';
-    };
-
+    $('btn-copy-json').onclick = () => copyBackupJson(false);
+    $('btn-clear-paste').onclick = () => { $('backup-paste-area').value = ''; };
     $('btn-import-pasted').onclick = async () => {
-      const raw = String($('backup-paste-area').value || '').trim();
-      if (!raw) { toast('Wklej najpierw tekst JSON lub CSV.'); return; }
-      const mime = (raw.startsWith('{') || raw.startsWith('[')) ? 'application/json' : 'text/csv';
-      const ext = mime === 'application/json' ? 'import.json' : 'import.csv';
-      try {
-        const fakeFile = new File([raw], ext, { type: mime });
-        await handleImport(fakeFile);
-      } catch {
-        toast('Nie udało się odczytać wklejonego tekstu.');
-      }
+      await handleImportJsonText($('backup-paste-area').value);
     };
-
-        $('btn-export-json').onclick = exportJSON;
-    $('btn-export-csv').onclick = exportCSV;
-    $('btn-backup-download').onclick = () => {
-      if (!pendingBackup) return;
-      triggerAnchorDownload(pendingBackup.content, pendingBackup.filename, pendingBackup.type);
-      toast('Wysłano żądanie pobrania pliku.');
-    };
-    $('btn-backup-copy').onclick = async () => {
-      const txt = $('backup-text').value;
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(txt);
-        } else {
-          $('backup-text').select();
-          document.execCommand('copy');
-        }
-        toast('Skopiowano kopię do schowka.');
-      } catch {
-        $('backup-text').select();
-        toast('Zaznaczono tekst — użyj Kopiuj.');
-      }
-    };
-    $('btn-clear-demo').onclick = clearDemos;
-    $('import-file').onchange = (e) => { handleImport(e.target.files?.[0]); e.target.value = ''; };
+    $('btn-clear-collection').onclick = openClearCollectionConfirm;
+    $('btn-confirm-clear-copy').onclick = () => copyBackupJson(true);
+    $('btn-confirm-clear-yes').onclick = executeClearCollection;
 
     ['search-input', 'filter-format', 'sort-by'].forEach((id) => {
       $(id).addEventListener('input', render);
@@ -4631,7 +6172,7 @@
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         let closedModal = false;
-        ['modal-backup', 'modal-detail', 'modal-add', 'modal-backfill'].forEach((id) => {
+        ['modal-confirm-clear', 'modal-detail', 'modal-add', 'modal-backfill'].forEach((id) => {
           if (!$(id).classList.contains('hidden')) { closeModal(id); closedModal = true; }
         });
         if (!closedModal && activeTab === 'discographies' && activeDiscoArtist) {
@@ -4652,10 +6193,11 @@
     async function init() {
       await openDB();
       albums = await dbGetAll();
-      if (!albums.length && !localStorage.getItem(SEED_KEY)) {
-        for (const d of DEMO_ALBUMS) {
-          albums.push({ ...d });
-          await dbPut({ ...d });
+      if (TEST_SEED_ENABLED && !albums.length && !localStorage.getItem(SEED_KEY)) {
+        for (const d of TEST_SEED_ALBUMS) {
+          const item = { ...d };
+          albums.push(item);
+          await dbPut(item);
         }
         localStorage.setItem(SEED_KEY, '1');
       }
