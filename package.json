@@ -1,6 +1,6 @@
 {
   "name": "plytoteka",
-  "version": "0.9.7.3",
+  "version": "0.9.7.4",
   "private": true,
   "description": "Płytoteka v1.7 — katalog kolekcji muzycznej z trybem Cover Flow, szybkim dodawaniem seryjnym, gęstą siatką okładek oraz integracją iTunes i Discogs",
   "scripts": {
