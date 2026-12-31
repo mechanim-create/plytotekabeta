@@ -23,7 +23,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Płytoteka" />
   <meta name="description" content="Katalog kolekcji muzycznej ze skanerem kodów kreskowych i automatycznym pobieraniem okładek." />
-  <title>PŁYTOTEKA 0.9.7.3</title>
+  <title>PŁYTOTEKA 0.9.7.4</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
@@ -995,13 +995,64 @@
     .candidate-card span { display: block; font-size: 10px; color: var(--muted); padding: 4px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Scanner box */
+    .scanner-stage {
+      position: relative; width: 100%; min-height: 240px; max-height: 340px;
+      border-radius: var(--radius-sm); overflow: hidden;
+      background: #09090b; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
     #scanner-reader {
-      width: 100%; min-height: 240px; border-radius: var(--radius-sm); overflow: hidden;
-      background: #000; border: 1px solid var(--border);
+      width: 100%; min-height: 240px; max-height: 340px;
+      display: flex; align-items: center; justify-content: center;
+      background: #09090b;
     }
-    #scanner-reader video {
-      width: 100% !important; height: auto !important; display: block; object-fit: cover;
+    #scanner-reader video,
+    .scanner-native-video {
+      width: 100% !important; height: 260px !important; max-height: 340px;
+      display: block; object-fit: cover;
     }
+    .scanner-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .scanner-guide {
+      width: 82%; height: 42%; border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.28);
+      position: relative;
+    }
+    .scanner-guide::after {
+      content: ""; position: absolute; left: 6%; right: 6%; top: 50%; height: 2px;
+      background: var(--accent); opacity: 0.85; border-radius: 2px;
+      box-shadow: 0 0 8px var(--accent);
+    }
+    .scanner-badge {
+      position: absolute; top: 8px; left: 8px; z-index: 5; pointer-events: none;
+      background: rgba(12, 12, 14, 0.72); color: #f5f5f7;
+      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px;
+      padding: 3px 9px; font-size: 11px; font-weight: 650; backdrop-filter: blur(4px);
+    }
+    .scanner-focus-ring {
+      position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px;
+      border: 2px solid #fff; border-radius: 50%; pointer-events: none; z-index: 6;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 255, 255, 0.45);
+      opacity: 0; transform: scale(1.35);
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease;
+    }
+    .scanner-focus-ring.is-show { opacity: 1; transform: scale(1); }
+    .scanner-tools {
+      display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center;
+    }
+    .scanner-zoom-group {
+      display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--radius-sm);
+      background: var(--recessed); border: 1px solid var(--border);
+    }
+    .scanner-zoom-btn {
+      padding: 4px 8px; font-size: 11.5px; font-weight: 700; border-radius: 6px; color: var(--muted);
+    }
+    .scanner-zoom-btn.active { background: var(--accent); color: #fff; }
+    html[data-theme="beton"] .scanner-zoom-btn.active { color: #141517; }
 
     /* Progress & log */
     .progress-bar { height: 8px; background: var(--recessed); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
@@ -1524,7 +1575,7 @@
         </div>
 
         <div class="note-box" data-i18n-html="footer_note">
-          <strong>PŁYTOTEKA 0.9.7.3</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.
+          <strong>PŁYTOTEKA 0.9.7.4</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.
         </div>
       </div>
     </section>
@@ -1597,17 +1648,36 @@
 
         <!-- Tab: Barcode -->
         <div id="tab-barcode">
-          <div id="scanner-reader" data-i18n-title="scanner_focus_title" title="Dotknij podglądu, aby doostrzyć"></div>
-          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" id="btn-start-scan" data-i18n="btn_start_scan">Uruchom aparat</button>
-            <button class="btn btn-sm hidden" id="btn-stop-scan" data-i18n="btn_stop">Zatrzymaj</button>
+          <div class="scanner-stage" id="scanner-stage" data-i18n-title="scanner_focus_title" title="Dotknij podglądu, aby doostrzyć">
+            <div id="scanner-reader"></div>
+            <div class="scanner-overlay hidden" id="scanner-overlay">
+              <div class="scanner-guide"></div>
+            </div>
+            <div class="scanner-badge hidden" id="scanner-badge"></div>
+            <div class="scanner-focus-ring" id="scanner-focus-ring"></div>
+          </div>
+          <div class="scanner-tools">
+            <button class="btn btn-primary btn-sm" id="btn-start-scan" type="button" data-i18n="btn_start_scan">Uruchom aparat</button>
+            <button class="btn btn-sm hidden" id="btn-stop-scan" type="button" data-i18n="btn_stop">Zatrzymaj</button>
+            <button class="btn btn-sm hidden" id="btn-scan-refocus" type="button" data-i18n="btn_scan_refocus">Ostrość</button>
+            <button class="btn btn-sm hidden" id="btn-scan-torch" type="button" data-i18n="btn_scan_torch">Latarka</button>
+            <button class="btn btn-sm hidden" id="btn-scan-lens" type="button" data-i18n="btn_scan_lens">Obiektyw</button>
+            <div class="scanner-zoom-group hidden" id="scanner-zoom-group" role="group" aria-label="Zoom">
+              <button type="button" class="scanner-zoom-btn" data-scan-zoom="1">1×</button>
+              <button type="button" class="scanner-zoom-btn active" data-scan-zoom="1.5">1.5×</button>
+              <button type="button" class="scanner-zoom-btn" data-scan-zoom="2">2×</button>
+            </div>
+            <label class="btn btn-sm" style="cursor:pointer;" id="lbl-scan-photo">
+              <span data-i18n="btn_scan_photo">Zdjęcie kodu</span>
+              <input type="file" id="scan-photo-input" accept="image/*" capture="environment" class="hidden" />
+            </label>
           </div>
           <div style="display:flex; gap:8px; margin-top:10px;">
             <input class="input" id="barcode-manual" data-i18n-ph="barcode_ph" placeholder="Lub wpisz kod EAN / UPC (np. 5099902987620)" inputmode="numeric" />
             <button class="btn btn-primary" id="btn-lookup-barcode" data-i18n="btn_search">Szukaj</button>
           </div>
           <div class="note-box" style="margin-top:10px;" data-i18n-html="barcode_note">
-            Szukam w <strong>iTunes Lookup</strong> oraz <strong>Discogs</strong> (dodaj darmowy token w <em>Więcej</em>, aby najlepiej rozpoznawać wydania i winyle po kodzie EAN/UPC).
+            Szukam równolegle w <strong>iTunes</strong>, <strong>MusicBrainz</strong> oraz <strong>Discogs</strong> (z tokenem w <em>Więcej</em>). Trzymaj płytę ok. 20–25 cm od telefonu; jeśli aparat gubi ostrość, przełącz zoom (1.5×/2×), obiektyw lub użyj <strong>Zdjęcie kodu</strong>.
           </div>
           <div id="barcode-diag" class="diag-line hidden"></div>
           <div class="result-list" id="barcode-results" style="margin-top:10px;"></div>
@@ -1823,7 +1893,7 @@
 
     const I18N = {
       pl: {
-        app_title: 'PŁYTOTEKA 0.9.7.3',
+        app_title: 'PŁYTOTEKA 0.9.7.4',
         random_btn_title: 'Losuj płytę z całej kolekcji',
         btn_add: 'Dodaj',
         btn_install: 'Zainstaluj',
@@ -1957,14 +2027,26 @@
         discogs_token_ph: 'Token z discogs.com/settings/developers',
         btn_save_token: 'Zapisz token',
         btn_clear_token: 'Wyczyść token',
-        footer_note: '<strong>PŁYTOTEKA 0.9.7.3</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.',
+        footer_note: '<strong>PŁYTOTEKA 0.9.7.4</strong> — dane zapisują się lokalnie na urządzeniu (offline). Przed aktualizacją pliku APK z innym podpisem rób kopię przez <strong>Eksportuj kolekcję</strong>.',
         add_modal_title: 'Dodaj płytę',
         tab_barcode: 'Kod',
         tab_search: 'Wyszukaj',
         scanner_focus_title: 'Dotknij podglądu, aby doostrzyć',
         btn_start_scan: 'Uruchom aparat',
         barcode_ph: 'Lub wpisz kod EAN / UPC (np. 5099902987620)',
-        barcode_note: 'Szukam w <strong>iTunes Lookup</strong> oraz <strong>Discogs</strong> (dodaj darmowy token w <em>Więcej</em>, aby najlepiej rozpoznawać wydania i winyle po kodzie EAN/UPC).',
+        barcode_note: 'Szukam równolegle w <strong>iTunes</strong>, <strong>MusicBrainz</strong> oraz <strong>Discogs</strong> (z tokenem w <em>Więcej</em>). Trzymaj płytę ok. 20–25 cm od telefonu; jeśli aparat gubi ostrość, użyj zoomu 1.5×/2×, przycisku <strong>Obiektyw</strong> albo <strong>Zdjęcie kodu</strong>.',
+        btn_scan_refocus: 'Ostrość',
+        btn_scan_torch: 'Latarka',
+        btn_scan_torch_on: 'Latarka: WŁ',
+        btn_scan_lens: 'Obiektyw',
+        btn_scan_photo: 'Zdjęcie kodu',
+        toast_photo_decoding: 'Odczytuję kod ze zdjęcia...',
+        toast_photo_no_code: 'Nie wykryto kodu na zdjęciu — podejdź bliżej lub wpisz cyfry ręcznie.',
+        toast_lens_switched: 'Przełączono obiektyw ({i}/{n}).',
+        toast_zoom_set: 'Zoom aparatu: {z}×',
+        toast_torch_on: 'Latarka włączona.',
+        toast_torch_off: 'Latarka wyłączona.',
+        toast_focus_unsupported: 'Ten obiektyw nie obsługuje ręcznego wyostrzania — spróbuj 1.5×/2× lub „Zdjęcie kodu”.',
         catalog_ph: 'Wykonawca i tytuł (np. Daft Punk Discovery)',
         detail_title: 'Szczegóły wydania',
         detail_tabs_aria: 'Zakładki albumu',
@@ -2123,7 +2205,7 @@
         toast_cam_err: 'Błąd aparatu: {msg}',
         res_empty: 'Nie znaleziono pasujących wydań. Spróbuj wyszukać inaczej w zakładce „Wyszukaj”.',
         bc_enter_digits: 'Wpisz cyfry kodu kreskowego (EAN / UPC).',
-        bc_searching: 'Szukam kodu {code} w katalogach (iTunes{disc})...',
+        bc_searching: 'Szukam kodu {code} w katalogach (iTunes, MusicBrainz{disc})...',
         bc_diag_prefix: 'Diagnostyka: ',
         bc_net_err: 'Nie udało się połączyć z częścią katalogów (szczegóły wyżej). Sprawdź internet lub użyj zakładki <strong>Wyszukaj</strong>.',
         cat_searching: 'Przeszukuję katalogi...',
@@ -2138,7 +2220,7 @@
         clear_confirm_msg: 'Czy na pewno chcesz usunąć całą kolekcję (<strong>{detail}</strong>)? Tej operacji nie można cofnąć bez wcześniejszego skopiowania kodu JSON.'
       },
       en: {
-        app_title: 'PŁYTOTEKA 0.9.7.3',
+        app_title: 'PŁYTOTEKA 0.9.7.4',
         random_btn_title: 'Pick a random record from your collection',
         btn_add: 'Add',
         btn_install: 'Install',
@@ -2272,14 +2354,26 @@
         discogs_token_ph: 'Token from discogs.com/settings/developers',
         btn_save_token: 'Save token',
         btn_clear_token: 'Clear token',
-        footer_note: '<strong>PŁYTOTEKA 0.9.7.3</strong> — data is stored locally on your device (offline). Before installing an APK with a different signature, back up via <strong>Export collection</strong>.',
+        footer_note: '<strong>PŁYTOTEKA 0.9.7.4</strong> — data is stored locally on your device (offline). Before installing an APK with a different signature, back up via <strong>Export collection</strong>.',
         add_modal_title: 'Add album',
         tab_barcode: 'Barcode',
         tab_search: 'Search',
         scanner_focus_title: 'Tap preview to refocus',
         btn_start_scan: 'Start camera',
         barcode_ph: 'Or enter EAN / UPC code (e.g. 5099902987620)',
-        barcode_note: 'Searches <strong>iTunes Lookup</strong> and <strong>Discogs</strong> (add a free token in <em>More</em> for best vinyl & regional pressing lookup).',
+        barcode_note: 'Searches <strong>iTunes</strong>, <strong>MusicBrainz</strong>, and <strong>Discogs</strong> (with token in <em>More</em>) in parallel. Hold the sleeve ~20–25 cm away; if focus struggles, try 1.5×/2× zoom, switch <strong>Lens</strong>, or tap <strong>Photo scan</strong>.',
+        btn_scan_refocus: 'Focus',
+        btn_scan_torch: 'Flash',
+        btn_scan_torch_on: 'Flash: ON',
+        btn_scan_lens: 'Lens',
+        btn_scan_photo: 'Photo scan',
+        toast_photo_decoding: 'Decoding barcode from photo...',
+        toast_photo_no_code: 'No barcode detected in photo — move closer or type digits manually.',
+        toast_lens_switched: 'Switched rear lens ({i}/{n}).',
+        toast_zoom_set: 'Camera zoom: {z}×',
+        toast_torch_on: 'Flashlight on.',
+        toast_torch_off: 'Flashlight off.',
+        toast_focus_unsupported: 'This lens has fixed focus — try 1.5×/2× zoom or “Photo scan”.',
         catalog_ph: 'Artist and title (e.g. Daft Punk Discovery)',
         detail_title: 'Release details',
         detail_tabs_aria: 'Album tabs',
@@ -2438,7 +2532,7 @@
         toast_cam_err: 'Camera error: {msg}',
         res_empty: 'No matching releases found. Try searching in the “Search” tab.',
         bc_enter_digits: 'Enter barcode digits (EAN / UPC).',
-        bc_searching: 'Looking up barcode {code} (iTunes{disc})...',
+        bc_searching: 'Looking up barcode {code} (iTunes, MusicBrainz{disc})...',
         bc_diag_prefix: 'Diagnostics: ',
         bc_net_err: 'Could not reach some catalogs (details above). Check your connection or use the <strong>Search</strong> tab.',
         cat_searching: 'Searching catalogs...',
@@ -2773,7 +2867,7 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2800);
     }
 
-    // Tymczasowa kolekcja testowa (67 płyt CD z eksportu 0.9.7.3, w tym opisy Wikipedii).
+    // Tymczasowa kolekcja testowa (67 płyt CD z eksportu 0.9.7.4, w tym opisy Wikipedii).
     // W wersji publicznej dla użytkowników zmień TEST_SEED_ENABLED na false (start na pustej bazie).
     const TEST_SEED_ENABLED = true;
     const TEST_SEED_ALBUMS = [
@@ -4641,6 +4735,13 @@
       const clean = String(code || '').replace(/\D/g, '');
       if (!clean) return [];
       const set = new Set([clean]);
+      if (clean.length === 8 && typeof expandUpcEToUpcA === 'function') {
+        const upca = expandUpcEToUpcA(clean);
+        if (upca) {
+          set.add(upca);
+          set.add('0' + upca);
+        }
+      }
       if (clean.length === 13 && clean.startsWith('0')) set.add(clean.slice(1));
       if (clean.length === 12) set.add('0' + clean);
       if (clean.length === 14 && clean.startsWith('0')) {
@@ -4692,61 +4793,120 @@
 
     async function searchByBarcode(code) {
       const variants = barcodeVariants(code);
-      if (!variants.length) return { items: [], diag: ['Nieprawidłowy kod kreskowy (wpisz same cyfry).'], hadError: true };
+      if (!variants.length) return { items: [], diag: [t('bc_enter_digits')], hadError: true };
       const mainCode = variants[0];
       const results = [];
       const diag = [];
       let hadError = false;
       const cfg = loadApiCfg();
 
-      // 1. iTunes Lookup API
-      let itFound = 0;
-      let itErr = '';
-      for (const v of variants.slice(0, 2)) {
-        const itRes = await fetchJSONDetailed(`https://itunes.apple.com/lookup?upc=${encodeURIComponent(v)}&entity=album`, 7000);
-        if (!itRes.ok) { itErr = itRes.error; continue; }
-        for (const item of (itRes.data?.results || [])) {
-          if (item.wrapperType === 'collection' || item.collectionName) {
-            itFound++;
-            results.push({
-              artist: item.artistName || 'Nieznany wykonawca',
-              title: item.collectionName || 'Bez tytułu',
-              year: extractYear(item.releaseDate),
-              releaseDate: normalizeReleaseDate(item.releaseDate),
-              format: 'CD',
-              genre: item.primaryGenreName || '',
-              label: cleanItunesLabel(item.copyright),
-              barcode: mainCode,
-              coverUrl: upgradeItunesArt(item.artworkUrl100 || ''),
-              source: 'iTunes'
-            });
+      // Run iTunes, Discogs (multi-variant), and MusicBrainz (free, open CORS) in parallel!
+      const itunesJob = (async () => {
+        let itFound = 0;
+        let itErr = '';
+        const items = [];
+        for (const v of variants.slice(0, 3)) {
+          const itRes = await fetchJSONDetailed(`https://itunes.apple.com/lookup?upc=${encodeURIComponent(v)}&entity=album`, 7000);
+          if (!itRes.ok) { itErr = itRes.error; continue; }
+          for (const item of (itRes.data?.results || [])) {
+            if (item.wrapperType === 'collection' || item.collectionName) {
+              itFound++;
+              items.push({
+                artist: item.artistName || t('unknown_artist'),
+                title: item.collectionName || t('untitled'),
+                year: extractYear(item.releaseDate),
+                releaseDate: normalizeReleaseDate(item.releaseDate),
+                format: 'CD',
+                genre: item.primaryGenreName || '',
+                label: cleanItunesLabel(item.copyright),
+                barcode: mainCode,
+                coverUrl: upgradeItunesArt(item.artworkUrl100 || ''),
+                source: 'iTunes'
+              });
+            }
+          }
+          if (itFound > 0) break;
+        }
+        return { items, itFound, itErr };
+      })();
+
+      const discogsJob = (async () => {
+        if (!cfg.discogsToken) return { items: [], count: 0, err: '', skipped: true };
+        const items = [];
+        let lastErr = '';
+        for (const v of variants.slice(0, 2)) {
+          const dRes = await fetchJSONDetailed(
+            `https://api.discogs.com/database/search?barcode=${encodeURIComponent(v)}&type=release&per_page=8&token=${encodeURIComponent(cfg.discogsToken)}`,
+            9000
+          );
+          if (dRes.ok) {
+            const ds = dRes.data?.results || [];
+            for (const item of ds) items.push(mapDiscogsItem(item, mainCode));
+            if (ds.length > 0) return { items, count: ds.length, err: '', skipped: false };
+          } else {
+            lastErr = dRes.error;
           }
         }
-        if (itFound > 0) break;
-      }
-      if (itFound > 0) diag.push(`iTunes: znaleziono ${itFound}`);
-      else if (itErr) { hadError = true; diag.push(`iTunes: błąd (${itErr})`); }
-      else diag.push('iTunes: 0 wyników');
+        return { items, count: items.length, err: lastErr, skipped: false };
+      })();
 
-      // 2. Discogs API (if token configured)
-      if (cfg.discogsToken) {
-        const dRes = await fetchJSONDetailed(
-          `https://api.discogs.com/database/search?barcode=${encodeURIComponent(mainCode)}&type=release&per_page=8&token=${encodeURIComponent(cfg.discogsToken)}`,
-          9000
+      const mbJob = (async () => {
+        const items = [];
+        const qExpr = variants.slice(0, 3).map((v) => `barcode:${v}`).join(' OR ');
+        const mbRes = await fetchJSONDetailed(
+          `https://musicbrainz.org/ws/2/release/?query=${encodeURIComponent(qExpr)}&limit=6&fmt=json`,
+          8500
         );
-        if (dRes.ok) {
-          const ds = dRes.data?.results || [];
-          diag.push(`Discogs: znaleziono ${ds.length}`);
-          for (const item of ds) results.push(mapDiscogsItem(item, mainCode));
-        } else {
-          hadError = true;
-          diag.push(`Discogs: błąd (${dRes.error})`);
+        if (!mbRes.ok) return { items, count: 0, err: mbRes.error };
+        const rels = mbRes.data?.releases || [];
+        for (const r of rels) {
+          const ac = Array.isArray(r['artist-credit'])
+            ? r['artist-credit'].map((x) => (x.name || x.artist?.name || '') + (x.joinphrase || '')).join('').trim()
+            : '';
+          const medFmt = Array.isArray(r.media) ? r.media.map((m) => String(m.format || '')).join(' ') : '';
+          const fmt = /vinyl|12"|7"|10"|lp/i.test(medFmt) ? 'Winyl' : /cassette/i.test(medFmt) ? 'Kaseta' : 'CD';
+          const lbl = Array.isArray(r['label-info']) && r['label-info'][0]?.label?.name ? r['label-info'][0].label.name : '';
+          const normDate = normalizeReleaseDate(r.date || '');
+          const coverUrl = r.id ? `https://coverartarchive.org/release/${encodeURIComponent(r.id)}/front-500` : '';
+          items.push({
+            artist: ac || t('unknown_artist'),
+            title: String(r.title || t('untitled')).trim(),
+            year: extractYear(normDate),
+            releaseDate: normDate,
+            format: fmt,
+            genre: '',
+            label: lbl,
+            barcode: cleanIsbnOrDigits(r.barcode || mainCode),
+            coverUrl,
+            source: 'MusicBrainz'
+          });
         }
-      } else {
-        diag.push('Discogs: pominięto (brak tokenu w Więcej)');
-      }
+        return { items, count: items.length, err: '' };
+      })();
+
+      const [itOut, dcOut, mbOut] = await Promise.all([itunesJob, discogsJob, mbJob]);
+
+      results.push(...itOut.items);
+      if (itOut.itFound > 0) diag.push(`iTunes: ${itOut.itFound}`);
+      else if (itOut.itErr) { hadError = true; diag.push(`iTunes: ${itOut.itErr}`); }
+      else diag.push('iTunes: 0');
+
+      results.push(...dcOut.items);
+      if (dcOut.skipped) diag.push('Discogs: —');
+      else if (dcOut.count > 0) diag.push(`Discogs: ${dcOut.count}`);
+      else if (dcOut.err) { hadError = true; diag.push(`Discogs: ${dcOut.err}`); }
+      else diag.push('Discogs: 0');
+
+      results.push(...mbOut.items);
+      if (mbOut.count > 0) diag.push(`MusicBrainz: ${mbOut.count}`);
+      else if (mbOut.err) diag.push(`MusicBrainz: ${mbOut.err}`);
+      else diag.push('MusicBrainz: 0');
 
       return { items: dedupeResults(results), diag, hadError };
+    }
+
+    function cleanIsbnOrDigits(v) {
+      return String(v || '').replace(/\D/g, '');
     }
 
     async function searchCatalog(query) {
@@ -5619,27 +5779,429 @@
       return false;
     }
 
-    async function applyScannerAutofocus() {
-      if (!html5Qr) return;
+    const SCAN_CAM_ID_KEY = 'plytoteka_camera_id_v1';
+    const SCAN_ZOOM_KEY = 'plytoteka_scan_zoom_v1';
+    let scannerStream = null;
+    let scannerEngine = ''; // 'native' | 'html5qr' | ''
+    let scannerLoopTimer = null;
+    let scannerBusy = false;
+    let scannerTorchOn = false;
+    let scannerRearDevices = [];
+    let scannerActiveDeviceId = '';
+    let scannerDesiredZoom = (() => {
+      const saved = Number(localStorage.getItem(SCAN_ZOOM_KEY));
+      return [1, 1.5, 2].includes(saved) ? saved : 1.5;
+    })();
+    let scannerFrameCounter = 0;
+    let scannerCanvas = null;
+    let scannerCtx = null;
+    let scannerFocusRingTimer = null;
+
+    function getActiveVideoEl() {
+      return document.querySelector('#scanner-reader video');
+    }
+
+    function getActiveVideoTrack() {
+      if (scannerStream) {
+        const tracks = scannerStream.getVideoTracks();
+        if (tracks && tracks.length && tracks[0].readyState === 'live') return tracks[0];
+      }
+      const video = getActiveVideoEl();
+      const tracks = video?.srcObject?.getVideoTracks?.();
+      return (tracks && tracks.length && tracks[0].readyState === 'live') ? tracks[0] : null;
+    }
+
+    function getTrackCapabilitiesSafe(track) {
+      if (!track || typeof track.getCapabilities !== 'function') return {};
+      try { return track.getCapabilities() || {}; } catch { return {}; }
+    }
+
+    function showFocusRingAt(clientX, clientY) {
+      const stage = $('scanner-stage');
+      const ring = $('scanner-focus-ring');
+      if (!stage || !ring) return;
+      const rect = stage.getBoundingClientRect();
+      const x = clientX !== null ? (clientX - rect.left) : (rect.width / 2);
+      const y = clientY !== null ? (clientY - rect.top) : (rect.height / 2);
+      ring.style.left = `${Math.max(24, Math.min(rect.width - 24, x))}px`;
+      ring.style.top = `${Math.max(24, Math.min(rect.height - 24, y))}px`;
+      ring.classList.remove('is-show');
+      void ring.offsetWidth;
+      ring.classList.add('is-show');
+      if (scannerFocusRingTimer) clearTimeout(scannerFocusRingTimer);
+      scannerFocusRingTimer = setTimeout(() => { ring.classList.remove('is-show'); }, 650);
+    }
+
+    function updateScannerBadge() {
+      const badge = $('scanner-badge');
+      if (!badge) return;
+      if (!scannerEngine) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const track = getActiveVideoTrack();
+      const caps = getTrackCapabilitiesSafe(track);
+      const parts = [scannerEngine === 'native' ? 'HD' : 'ZXing'];
+      if (caps.zoom) parts.push(`${scannerDesiredZoom}×`);
+      if (Array.isArray(caps.focusMode) && caps.focusMode.length) parts.push('AF');
+      if (scannerRearDevices.length > 1) {
+        const idx = Math.max(0, scannerRearDevices.findIndex((d) => d.deviceId === scannerActiveDeviceId));
+        parts.push(`#${idx + 1}/${scannerRearDevices.length}`);
+      }
+      badge.textContent = parts.join(' • ');
+      badge.classList.remove('hidden');
+    }
+
+    function syncScannerControlsUI() {
+      const isRunning = !!scannerEngine;
+      const track = getActiveVideoTrack();
+      const caps = getTrackCapabilitiesSafe(track);
+
+      $('btn-stop-scan').classList.toggle('hidden', !isRunning);
+      $('btn-start-scan').disabled = isRunning;
+      $('scanner-overlay').classList.toggle('hidden', !isRunning);
+
+      const hasFocus = isRunning && ((Array.isArray(caps.focusMode) && caps.focusMode.length > 0) || !!caps.focusDistance);
+      $('btn-scan-refocus').classList.toggle('hidden', !hasFocus);
+
+      const hasTorch = isRunning && !!caps.torch;
+      const torchBtn = $('btn-scan-torch');
+      torchBtn.classList.toggle('hidden', !hasTorch);
+      torchBtn.textContent = scannerTorchOn ? t('btn_scan_torch_on') : t('btn_scan_torch');
+      torchBtn.classList.toggle('btn-primary', scannerTorchOn);
+
+      const hasZoom = isRunning && caps.zoom && Number(caps.zoom.max) > Number(caps.zoom.min);
+      $('scanner-zoom-group').classList.toggle('hidden', !hasZoom);
+      document.querySelectorAll('[data-scan-zoom]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.scanZoom) === scannerDesiredZoom);
+      });
+
+      $('btn-scan-lens').classList.toggle('hidden', !(isRunning && scannerRearDevices.length > 1));
+      updateScannerBadge();
+    }
+
+    async function applyScannerZoom(zoomVal, silent = true) {
+      const track = getActiveVideoTrack();
+      const caps = getTrackCapabilitiesSafe(track);
+      if (!track || !caps.zoom) return false;
+      const minZ = Number(caps.zoom.min) || 1;
+      const maxZ = Number(caps.zoom.max) || 1;
+      const clamped = Math.max(minZ, Math.min(maxZ, Number(zoomVal) || 1));
       try {
-        await html5Qr.applyVideoConstraints({ advanced: [{ focusMode: 'continuous' }] });
+        await track.applyConstraints({ advanced: [{ zoom: clamped }] });
+        scannerDesiredZoom = Number(zoomVal);
+        try { localStorage.setItem(SCAN_ZOOM_KEY, String(scannerDesiredZoom)); } catch {}
+        syncScannerControlsUI();
+        if (!silent) toast(t('toast_zoom_set', { z: scannerDesiredZoom }));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function applyScannerAutofocus(forceHunt = false, tapNorm = null) {
+      const track = getActiveVideoTrack();
+      if (!track) return false;
+      const caps = getTrackCapabilitiesSafe(track);
+      const modes = Array.isArray(caps.focusMode) ? caps.focusMode : [];
+      let applied = false;
+
+      // Try setting exposure + pointsOfInterest if supported
+      if (tapNorm && typeof track.applyConstraints === 'function') {
+        try {
+          await track.applyConstraints({ advanced: [{ pointsOfInterest: [tapNorm] }] });
+        } catch {}
+      }
+
+      if (forceHunt) {
+        // Real re-focus cycle: single-shot -> continuous (or near focusDistance nudge -> continuous)
+        if (modes.includes('single-shot')) {
+          try {
+            await track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
+            applied = true;
+            if (modes.includes('continuous')) {
+              setTimeout(() => {
+                const live = getActiveVideoTrack();
+                if (live) live.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+              }, 480);
+            }
+          } catch {}
+        }
+        if (!applied && modes.includes('manual') && caps.focusDistance) {
+          const minD = Number(caps.focusDistance.min);
+          const maxD = Number(caps.focusDistance.max);
+          if (Number.isFinite(minD) && Number.isFinite(maxD) && maxD > minD) {
+            const nearD = minD + (maxD - minD) * 0.18;
+            try {
+              await track.applyConstraints({ advanced: [{ focusMode: 'manual', focusDistance: nearD }] });
+              applied = true;
+              if (modes.includes('continuous')) {
+                setTimeout(() => {
+                  const live = getActiveVideoTrack();
+                  if (live) live.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+                }, 360);
+              }
+            } catch {}
+          }
+        }
+      }
+
+      if (!applied && modes.includes('continuous')) {
+        try {
+          await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+          applied = true;
+        } catch {}
+      }
+
+      // Also enable continuous exposure/white balance if available
+      try {
+        const extra = {};
+        if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) extra.exposureMode = 'continuous';
+        if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) extra.whiteBalanceMode = 'continuous';
+        if (Object.keys(extra).length) await track.applyConstraints({ advanced: [extra] });
+      } catch {}
+
+      return applied;
+    }
+
+    async function toggleScannerTorch() {
+      const track = getActiveVideoTrack();
+      const caps = getTrackCapabilitiesSafe(track);
+      if (!track || !caps.torch) return;
+      const next = !scannerTorchOn;
+      try {
+        await track.applyConstraints({ advanced: [{ torch: next }] });
+        scannerTorchOn = next;
+        syncScannerControlsUI();
+        toast(scannerTorchOn ? t('toast_torch_on') : t('toast_torch_off'));
       } catch {}
     }
 
-    async function startScanner() {
+    async function refreshRearCameraList() {
+      if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') return [];
+      try {
+        const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+        const rears = all.filter((d) => {
+          const l = String(d.label || '').toLowerCase();
+          if (/\b(front|user|selfie|przedni)\b/.test(l)) return false;
+          return true;
+        });
+        const list = rears.length ? rears : all;
+        const scoreCam = (d, idx) => {
+          const l = String(d.label || '').toLowerCase();
+          let sc = 0;
+          if (/\b(back|rear|environment|tyln)\b/.test(l)) sc += 30;
+          if (/\b(camera2\s*0|camera\s*0|main|primary)\b/.test(l)) sc += 25;
+          if (/\b(ultra|wide\s*angle|0\.5|0\.6|macro|tele|depth|tof|ir|mono|bokeh)\b/.test(l)) sc -= 35;
+          return sc - idx * 2;
+        };
+        scannerRearDevices = list.map((d, i) => ({ d, sc: scoreCam(d, i) }))
+          .sort((a, b) => b.sc - a.sc)
+          .map((x) => x.d);
+        return scannerRearDevices;
+      } catch {
+        return [];
+      }
+    }
+
+    async function checkNativeBarcodeDetectorSupport() {
+      if (typeof window.BarcodeDetector !== 'function') return null;
+      try {
+        const wanted = ['ean_13', 'upc_a', 'upc_e', 'ean_8'];
+        let formats = wanted;
+        if (typeof window.BarcodeDetector.getSupportedFormats === 'function') {
+          const supported = await window.BarcodeDetector.getSupportedFormats();
+          formats = wanted.filter((f) => supported.includes(f));
+          if (!formats.includes('ean_13') && !formats.includes('upc_a')) return null;
+        }
+        return new window.BarcodeDetector({ formats });
+      } catch {
+        return null;
+      }
+    }
+
+    function drawContrastBoostedFrame(video) {
+      const vw = video.videoWidth || 0;
+      const vh = video.videoHeight || 0;
+      if (vw < 160 || vh < 120) return null;
+      const maxW = 960;
+      const scale = Math.min(1, maxW / vw);
+      const w = Math.round(vw * scale);
+      const h = Math.round(vh * scale);
+      if (!scannerCanvas) {
+        scannerCanvas = document.createElement('canvas');
+        scannerCtx = scannerCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      if (scannerCanvas.width !== w || scannerCanvas.height !== h) {
+        scannerCanvas.width = w;
+        scannerCanvas.height = h;
+      }
+      scannerCtx.filter = 'grayscale(1) contrast(1.65) brightness(1.06)';
+      scannerCtx.drawImage(video, 0, 0, w, h);
+      scannerCtx.filter = 'none';
+      return scannerCanvas;
+    }
+
+    async function handleDecodedBarcode(rawText, engineType = 'native') {
+      if (scanHandled) return;
+      const clean = String(rawText || '').trim().replace(/\D/g, '');
+      if (!isValidBarcodeCheckDigit(clean)) return;
+      const now = Date.now();
+      // Native BarcodeDetector (ML Kit / Play Services) already validates bars & checksums;
+      // still confirm 2 fast frames (~120ms) for 8-digit codes or ZXing, 2 frames within 1.8s for 12/13-digit
+      const requiredHits = (engineType === 'native' && (clean.length === 12 || clean.length === 13)) ? 1 : 2;
+      if (requiredHits > 1) {
+        if (clean === scanLastCandidate && (now - scanLastTime) < 2200) {
+          scanLastCount++;
+          scanLastTime = now;
+        } else {
+          scanLastCandidate = clean;
+          scanLastCount = 1;
+          scanLastTime = now;
+          return;
+        }
+        if (scanLastCount < requiredHits) return;
+      }
+      scanHandled = true;
+      if (hapticsEnabled && navigator.vibrate) { try { navigator.vibrate(38); } catch {} }
+      await stopScanner();
+      $('barcode-manual').value = clean;
+      toast(t('toast_scanned', { code: clean }));
+      runBarcodeLookup(clean);
+    }
+
+    async function startScanner(overrideDeviceId = '') {
+      if (scannerBusy) return;
       if (!window.isSecureContext) {
         toast(t('toast_cam_https'));
         return;
       }
-      const ok = await loadQrLib();
-      if (!ok || !window.Html5Qrcode) {
-        toast(t('toast_cam_lib'));
-        return;
-      }
+      scannerBusy = true;
       try {
-        await stopScanner();
+        await stopScannerInternal();
         resetScanCandidate();
         scanHandled = false;
+        scannerTorchOn = false;
+        scannerFrameCounter = 0;
+
+        const savedCamId = overrideDeviceId || localStorage.getItem(SCAN_CAM_ID_KEY) || '';
+        const nativeDetector = await checkNativeBarcodeDetectorSupport();
+
+        if (nativeDetector && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+          const buildVideoConstraint = (devId, w, h) => {
+            const c = {};
+            if (devId) c.deviceId = { exact: devId };
+            else c.facingMode = { ideal: 'environment' };
+            if (w && h) { c.width = { ideal: w }; c.height = { ideal: h }; }
+            return c;
+          };
+
+          const attempts = [];
+          if (savedCamId) {
+            attempts.push({ video: buildVideoConstraint(savedCamId, 1920, 1080), audio: false });
+            attempts.push({ video: buildVideoConstraint(savedCamId, 1280, 720), audio: false });
+          }
+          attempts.push({ video: buildVideoConstraint('', 1920, 1080), audio: false });
+          attempts.push({ video: buildVideoConstraint('', 1280, 720), audio: false });
+          attempts.push({ video: { facingMode: 'environment' }, audio: false });
+          attempts.push({ video: true, audio: false });
+
+          let stream = null;
+          let lastErr = null;
+          for (const constraints of attempts) {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia(constraints);
+              if (stream) break;
+            } catch (e) {
+              lastErr = e;
+              if (e && e.name === 'NotAllowedError') throw e;
+            }
+          }
+          if (!stream) throw lastErr || new Error('Camera unavailable');
+
+          scannerStream = stream;
+          const activeTrack = stream.getVideoTracks()[0];
+          const activeSettings = typeof activeTrack?.getSettings === 'function' ? activeTrack.getSettings() : {};
+          scannerActiveDeviceId = activeSettings.deviceId || savedCamId || '';
+
+          await refreshRearCameraList();
+          // If first launch without saved lens and Android gave us an ultrawide/secondary lens instead of #0 main lens, auto-switch once
+          if (!overrideDeviceId && !savedCamId && scannerRearDevices.length > 1) {
+            const bestId = scannerRearDevices[0].deviceId;
+            if (bestId && scannerActiveDeviceId && bestId !== scannerActiveDeviceId) {
+              const curLabel = String(activeTrack?.label || '').toLowerCase();
+              if (/\b(ultra|macro|tele|depth|0\.5|0\.6)\b/.test(curLabel)) {
+                try {
+                  stream.getTracks().forEach((tr) => tr.stop());
+                  const mainStream = await navigator.mediaDevices.getUserMedia({
+                    video: { deviceId: { exact: bestId }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+                    audio: false
+                  });
+                  scannerStream = mainStream;
+                  scannerActiveDeviceId = bestId;
+                } catch {}
+              }
+            }
+          }
+
+          const reader = $('scanner-reader');
+          reader.innerHTML = '';
+          const video = document.createElement('video');
+          video.className = 'scanner-native-video';
+          video.setAttribute('playsinline', '');
+          video.setAttribute('muted', '');
+          video.muted = true;
+          video.autoplay = true;
+          video.srcObject = scannerStream;
+          reader.appendChild(video);
+          await video.play();
+
+          scannerEngine = 'native';
+          syncScannerControlsUI();
+
+          // Apply continuous AF + gentle default zoom (1.5×) right after stream starts
+          setTimeout(async () => {
+            if (scannerEngine !== 'native') return;
+            await applyScannerAutofocus(true);
+            await applyScannerZoom(scannerDesiredZoom, true);
+            syncScannerControlsUI();
+          }, 260);
+
+          const scanTick = async () => {
+            if (scannerEngine !== 'native' || scanHandled) return;
+            const v = getActiveVideoEl();
+            if (v && v.readyState >= 2 && v.videoWidth > 0) {
+              scannerFrameCounter++;
+              try {
+                let hits = await nativeDetector.detect(v);
+                if ((!hits || !hits.length) && scannerFrameCounter % 4 === 0) {
+                  const boosted = drawContrastBoostedFrame(v);
+                  if (boosted) hits = await nativeDetector.detect(boosted);
+                }
+                if (hits && hits.length) {
+                  for (const h of hits) {
+                    if (h && h.rawValue) {
+                      await handleDecodedBarcode(h.rawValue, 'native');
+                      if (scanHandled) return;
+                    }
+                  }
+                }
+              } catch {}
+            }
+            if (scannerEngine === 'native' && !scanHandled) {
+              scannerLoopTimer = setTimeout(scanTick, 68);
+            }
+          };
+          scannerLoopTimer = setTimeout(scanTick, 180);
+          return;
+        }
+
+        // Fallback Engine B: html5-qrcode (iOS Safari / older WebView without BarcodeDetector) — FULL FRAME (no tight qrbox crop!)
+        const ok = await loadQrLib();
+        if (!ok || !window.Html5Qrcode) {
+          toast(t('toast_cam_lib'));
+          return;
+        }
         try {
           const opts = { experimentalFeatures: { useBarCodeDetectorIfSupported: true } };
           if (window.Html5QrcodeSupportedFormats) {
@@ -5650,82 +6212,160 @@
         } catch {
           html5Qr = new window.Html5Qrcode('scanner-reader');
         }
-        $('btn-stop-scan').classList.remove('hidden');
-        $('btn-start-scan').disabled = true;
 
-        const onDecode = async (decoded) => {
-          if (scanHandled) return;
-          const clean = String(decoded || '').trim().replace(/\D/g, '');
-          if (!isValidBarcodeCheckDigit(clean)) return;
-          const now = Date.now();
-          if (clean === scanLastCandidate && (now - scanLastTime) < 2200) {
-            scanLastCount++;
-            scanLastTime = now;
-          } else {
-            scanLastCandidate = clean;
-            scanLastCount = 1;
-            scanLastTime = now;
-            return;
-          }
-          if (scanLastCount < 2) return;
-          scanHandled = true;
-          await stopScanner();
-          $('barcode-manual').value = clean;
-          toast(t('toast_scanned', { code: clean }));
-          runBarcodeLookup(clean);
-        };
-
-        const qrboxFn = (vw, vh) => {
-          const w = Math.max(200, Math.min(vw - 24, Math.floor(vw * 0.9)));
-          const h = Math.max(84, Math.min(Math.floor(w * 0.42), Math.floor(vh * 0.34)));
-          return { width: w, height: h };
-        };
-
-        const hdConfig = {
-          fps: 12,
-          qrbox: qrboxFn,
-          videoConstraints: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
-          }
+        const onZxDecode = (decoded) => { handleDecodedBarcode(decoded, 'html5qr'); };
+        const camArg = savedCamId ? { deviceId: { exact: savedCamId } } : { facingMode: 'environment' };
+        const cfgPrimary = {
+          fps: 15,
+          disableFlip: false,
+          videoConstraints: savedCamId
+            ? { deviceId: { exact: savedCamId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+            : { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }
         };
 
         try {
-          await html5Qr.start({ facingMode: 'environment' }, hdConfig, onDecode, () => {});
+          await html5Qr.start(camArg, cfgPrimary, onZxDecode, () => {});
         } catch (hdErr) {
           const name = (hdErr && hdErr.name) || '';
-          if (name === 'OverconstrainedError' || name === 'TypeError') {
-            await html5Qr.start({ facingMode: 'environment' }, { fps: 12, qrbox: qrboxFn }, onDecode, () => {});
-          } else {
-            throw hdErr;
-          }
+          if (name === 'NotAllowedError') throw hdErr;
+          await html5Qr.start({ facingMode: 'environment' }, { fps: 14, disableFlip: false }, onZxDecode, () => {});
         }
 
-        // Try enabling continuous autofocus automatically after camera stream starts
-        setTimeout(() => { applyScannerAutofocus(); }, 260);
+        scannerEngine = 'html5qr';
+        const liveTr = getActiveVideoTrack();
+        scannerActiveDeviceId = (typeof liveTr?.getSettings === 'function' ? liveTr.getSettings().deviceId : '') || savedCamId || '';
+        await refreshRearCameraList();
+        syncScannerControlsUI();
+
+        setTimeout(async () => {
+          if (scannerEngine !== 'html5qr') return;
+          await applyScannerAutofocus(true);
+          await applyScannerZoom(scannerDesiredZoom, true);
+          syncScannerControlsUI();
+        }, 280);
       } catch (err) {
         const errName = (err && err.name) ? err.name : '';
-        const errMsg = (err && err.message) ? err.message : String(err || 'Nieznany błąd');
+        const errMsg = (err && err.message) ? err.message : String(err || '');
         console.error('[Płytoteka Camera Error]', err);
         toast(errName === 'NotAllowedError'
           ? t('toast_cam_denied')
           : t('toast_cam_err', { msg: `${errName ? errName + ' — ' : ''}${errMsg}` }));
-        $('btn-start-scan').disabled = false;
-        $('btn-stop-scan').classList.add('hidden');
-        resetScanCandidate();
-        scanHandled = false;
+        await stopScannerInternal();
+      } finally {
+        scannerBusy = false;
       }
     }
 
-    async function stopScanner() {
+    async function stopScannerInternal() {
       resetScanCandidate();
+      scannerEngine = '';
+      scannerTorchOn = false;
+      if (scannerLoopTimer) { clearTimeout(scannerLoopTimer); scannerLoopTimer = null; }
+      if (scannerStream) {
+        try { scannerStream.getTracks().forEach((tr) => tr.stop()); } catch {}
+        scannerStream = null;
+      }
       if (html5Qr) {
         try { await html5Qr.stop(); await html5Qr.clear(); } catch {}
         html5Qr = null;
       }
-      $('btn-start-scan').disabled = false;
-      $('btn-stop-scan').classList.add('hidden');
+      const reader = $('scanner-reader');
+      if (reader) {
+        const v = reader.querySelector('video');
+        if (v && v.srcObject) {
+          try { v.srcObject.getTracks().forEach((tr) => tr.stop()); } catch {}
+          v.srcObject = null;
+        }
+        reader.innerHTML = '';
+      }
+      syncScannerControlsUI();
+    }
+
+    async function stopScanner() {
+      await stopScannerInternal();
+    }
+
+    async function switchScannerRearLens() {
+      if (scannerBusy) return;
+      await refreshRearCameraList();
+      if (scannerRearDevices.length < 2) return;
+      const curIdx = scannerRearDevices.findIndex((d) => d.deviceId === scannerActiveDeviceId);
+      const nextIdx = (curIdx + 1) % scannerRearDevices.length;
+      const nextId = scannerRearDevices[nextIdx].deviceId;
+      try { localStorage.setItem(SCAN_CAM_ID_KEY, nextId); } catch {}
+      toast(t('toast_lens_switched', { i: nextIdx + 1, n: scannerRearDevices.length }));
+      await startScanner(nextId);
+    }
+
+    async function decodeBarcodeFromPhotoFile(file) {
+      if (!file) return;
+      toast(t('toast_photo_decoding'));
+      await stopScanner();
+      let foundCode = '';
+
+      // 1. Try native BarcodeDetector on ImageBitmap / Image + contrast-boosted canvas
+      const det = await checkNativeBarcodeDetectorSupport();
+      if (det) {
+        try {
+          const url = URL.createObjectURL(file);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const el = new Image();
+              el.onload = () => resolve(el);
+              el.onerror = reject;
+              el.src = url;
+            });
+            let hits = await det.detect(img);
+            if (!hits || !hits.length) {
+              const c = document.createElement('canvas');
+              const maxDim = 1400;
+              const sc = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+              c.width = Math.max(1, Math.round((img.naturalWidth || 1) * sc));
+              c.height = Math.max(1, Math.round((img.naturalHeight || 1) * sc));
+              const ctx = c.getContext('2d');
+              ctx.filter = 'grayscale(1) contrast(1.7) brightness(1.06)';
+              ctx.drawImage(img, 0, 0, c.width, c.height);
+              hits = await det.detect(c);
+            }
+            for (const h of (hits || [])) {
+              const clean = String(h?.rawValue || '').replace(/\D/g, '');
+              if (isValidBarcodeCheckDigit(clean)) { foundCode = clean; break; }
+            }
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        } catch {}
+      }
+
+      // 2. Fallback: Html5Qrcode.scanFile
+      if (!foundCode) {
+        const ok = await loadQrLib();
+        if (ok && window.Html5Qrcode) {
+          let tmpQr = null;
+          try {
+            const opts = {};
+            if (window.Html5QrcodeSupportedFormats) {
+              const F = window.Html5QrcodeSupportedFormats;
+              opts.formatsToSupport = [F.EAN_13, F.UPC_A, F.UPC_E, F.EAN_8].filter((x) => x !== undefined);
+            }
+            tmpQr = new window.Html5Qrcode('scanner-reader', opts);
+            const raw = await tmpQr.scanFile(file, false);
+            const clean = String(raw || '').replace(/\D/g, '');
+            if (isValidBarcodeCheckDigit(clean)) foundCode = clean;
+          } catch {} finally {
+            try { if (tmpQr) tmpQr.clear(); } catch {}
+          }
+        }
+      }
+
+      if (foundCode) {
+        if (hapticsEnabled && navigator.vibrate) { try { navigator.vibrate(38); } catch {} }
+        $('barcode-manual').value = foundCode;
+        toast(t('toast_scanned', { code: foundCode }));
+        runBarcodeLookup(foundCode);
+      } else {
+        toast(t('toast_photo_no_code'));
+      }
     }
 
     // ---------- Filtering, Sorting & Rendering ----------
@@ -6562,8 +7202,10 @@
       }).join('');
       el.querySelectorAll('[data-pick]').forEach((b) => {
         b.onclick = async () => {
+          if (b.disabled) return;
           const chosen = items[Number(b.dataset.pick)];
           const commitPick = async () => {
+            b.disabled = true;
             const normDate = normalizeReleaseDate(chosen.releaseDate || chosen.year || '');
             const newAlb = {
               id: uid(), artist: chosen.artist, title: chosen.title,
@@ -6581,12 +7223,16 @@
             if (!newAlb.coverUrl) {
               autoFetchCoverForAlbum(newAlb.id);
             }
-            // Stay in Add modal for rapid-fire batch adding
+            // Stay in Add modal for rapid-fire batch adding with clean Camera HAL cooldown
             if (!$('tab-barcode').classList.contains('hidden')) {
               $('barcode-manual').value = '';
               $('barcode-results').innerHTML = '';
               $('barcode-diag').classList.add('hidden');
-              startScanner();
+              setTimeout(() => {
+                if (!$('modal-add').classList.contains('hidden') && !$('tab-barcode').classList.contains('hidden')) {
+                  startScanner();
+                }
+              }, 220);
             } else {
               $('catalog-query').value = '';
               $('catalog-results').innerHTML = '';
@@ -6604,6 +7250,7 @@
       });
     }
 
+    let barcodeLookupSeq = 0;
     async function runBarcodeLookup(code) {
       const clean = String(code || '').replace(/\D/g, '');
       const box = $('barcode-results');
@@ -6613,9 +7260,11 @@
         diagEl.classList.add('hidden');
         return;
       }
+      const seq = ++barcodeLookupSeq;
       box.innerHTML = `<div class="note-box"><span class="spinner"></span> ${esc(t('bc_searching', { code: clean, disc: loadApiCfg().discogsToken ? ', Discogs' : '' }))}</div>`;
       diagEl.classList.add('hidden');
       const res = await searchByBarcode(clean);
+      if (seq !== barcodeLookupSeq) return;
       diagEl.textContent = t('bc_diag_prefix') + res.diag.join(' • ');
       diagEl.className = 'diag-line ' + (res.items.length ? 'diag-ok' : (res.hadError ? 'diag-err' : ''));
       diagEl.classList.remove('hidden');
@@ -7047,7 +7696,7 @@
     function buildBackupJsonString() {
       return JSON.stringify({
         app: 'Płytoteka',
-        version: '0.9.7.3',
+        version: '0.9.7.4',
         exportedAt: new Date().toISOString(),
         albums
       }, null, 2);
@@ -7369,7 +8018,7 @@
     $('btn-close-backfill').onclick = () => closeModal('modal-backfill');
     $('btn-backfill-start').onclick = () => runBackfill();
     $('btn-backfill-stop').onclick = () => { backfillStop = true; };
-    $('btn-start-scan').onclick = startScanner;
+    $('btn-start-scan').onclick = () => startScanner();
     $('btn-stop-scan').onclick = stopScanner;
     $('btn-lookup-barcode').onclick = () => runBarcodeLookup($('barcode-manual').value);
     $('barcode-manual').onkeydown = (e) => { if (e.key === 'Enter') runBarcodeLookup($('barcode-manual').value); };
@@ -7483,10 +8132,30 @@
       closeModal('modal-dice');
     };
 
-    $('scanner-reader').onclick = async () => {
-      if (!html5Qr) return;
-      await applyScannerAutofocus();
-      toast(t('toast_focus'));
+    $('scanner-stage').onclick = async (e) => {
+      if (!scannerEngine) return;
+      const rect = $('scanner-stage').getBoundingClientRect();
+      const nx = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const ny = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / Math.max(1, rect.height)));
+      showFocusRingAt(e.clientX, e.clientY);
+      const ok = await applyScannerAutofocus(true, { x: nx, y: ny });
+      toast(ok ? t('toast_focus') : t('toast_focus_unsupported'));
+    };
+    $('btn-scan-refocus').onclick = async () => {
+      if (!scannerEngine) return;
+      showFocusRingAt(null, null);
+      const ok = await applyScannerAutofocus(true, { x: 0.5, y: 0.5 });
+      toast(ok ? t('toast_focus') : t('toast_focus_unsupported'));
+    };
+    $('btn-scan-torch').onclick = toggleScannerTorch;
+    $('btn-scan-lens').onclick = switchScannerRearLens;
+    document.querySelectorAll('[data-scan-zoom]').forEach((b) => {
+      b.onclick = () => applyScannerZoom(Number(b.dataset.scanZoom), false);
+    });
+    $('scan-photo-input').onchange = async (e) => {
+      const file = e.target.files?.[0];
+      e.target.value = '';
+      if (file) await decodeBarcodeFromPhotoFile(file);
     };
 
     $('btn-export-json').onclick = () => {

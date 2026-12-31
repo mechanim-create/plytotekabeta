@@ -1,0 +1,22 @@
+INSTRUKCJA — BUDOWANIE APK NA GITHUB ACTIONS (PŁYTOTEKA 0.9.7.4)
+
+1. Wgraj rozpakowane pliki z paczki do katalogu głównego repozytorium (gałąź main).
+   W katalogu głównym muszą znaleźć się:
+   - package.json
+   - capacitor.config.json
+   - scripts/configure-android.js
+   - www/index.html (wraz z www/icons/ i www/manifest.json)
+   - android-resources/
+   - .github/workflows/build-apk.yml
+
+2. WAŻNE (jeśli wrzucasz pliki przez stronę GitHuba):
+   - Sprawdź w zakładce Code -> .github/workflows/, czy plik build-apk.yml jest w repozytorium.
+     Jeśli go brakuje (przeglądarka czasem pomija ukryty folder .github), kliknij Add file -> Create new file,
+     wpisz nazwę .github/workflows/build-apk.yml i wklej zawartość z pliku workflow-kopia.txt.
+   - Jeśli w repozytorium został ze starszych testów plik .github/workflows/deploy-pages.yml i nie chcesz już
+     publikować PWA, możesz go usunąć (ikona kosza w podglądzie pliku na GitHubie).
+
+3. Wejdź w zakładkę Actions -> "Buduj APK (Płytoteka)".
+   Build uruchomi się sam po commicie (albo kliknij "Run workflow").
+   Po ok. 3–5 minutach na dole podsumowania przebiegu w sekcji Artifacts pojawi się paczka "Plytoteka-APK"
+   z gotowym plikiem Plytoteka-0.9.7.4-debug.apk.

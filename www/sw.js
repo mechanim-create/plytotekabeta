@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'plytoteka-pwa-0.9.7.3';
+const CACHE_NAME = 'plytoteka-pwa-0.9.7.4';
 const CORE_ASSETS = [
   './',
   './index.html',

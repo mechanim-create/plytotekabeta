@@ -5,6 +5,8 @@ const path = require('path');
 
 const rootDir = path.resolve(__dirname, '..');
 const manifestPath = path.join(rootDir, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+const gradlePath = path.join(rootDir, 'android', 'app', 'build.gradle');
+const pkgPath = path.join(rootDir, 'package.json');
 const resSrcDir = path.join(rootDir, 'android-resources');
 const resDstDir = path.join(rootDir, 'android', 'app', 'src', 'main', 'res');
 
@@ -32,6 +34,10 @@ function ensureManifestEntries() {
       line: '    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />'
     },
     {
+      match: 'android.hardware.camera.flash',
+      line: '    <uses-feature android:name="android.hardware.camera.flash" android:required="false" />'
+    },
+    {
       match: 'android.permission.VIBRATE',
       line: '    <uses-permission android:name="android.permission.VIBRATE" />'
     }
@@ -50,6 +56,27 @@ function ensureManifestEntries() {
   }
 }
 
+function syncGradleVersion() {
+  if (!fs.existsSync(gradlePath) || !fs.existsSync(pkgPath)) return;
+  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+  const verName = String(pkg.version || '1.0.0').trim();
+  const nums = verName.split('.').map((n) => parseInt(n, 10) || 0);
+  // Encode up to 4 segments into a strictly increasing integer versionCode (e.g. 0.9.7.4 -> 90704)
+  const verCode = Math.max(
+    1,
+    (nums[0] || 0) * 1000000 + (nums[1] || 0) * 10000 + (nums[2] || 0) * 100 + (nums[3] || 0)
+  );
+
+  let gradle = fs.readFileSync(gradlePath, 'utf8');
+  const nextGradle = gradle
+    .replace(/versionCode\s+\d+/, 'versionCode ' + verCode)
+    .replace(/versionName\s+"[^"]*"/, 'versionName "' + verName + '"');
+  if (nextGradle !== gradle) {
+    fs.writeFileSync(gradlePath, nextGradle, 'utf8');
+    console.log('Zsynchronizowano wersję Androida: versionName=' + verName + ', versionCode=' + verCode);
+  }
+}
+
 function copyDirRecursive(src, dst) {
   fs.mkdirSync(dst, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
@@ -64,6 +91,7 @@ function copyDirRecursive(src, dst) {
 }
 
 ensureManifestEntries();
+syncGradleVersion();
 
 if (fs.existsSync(resSrcDir)) {
   copyDirRecursive(resSrcDir, resDstDir);
