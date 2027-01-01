@@ -1,4 +1,4 @@
-INSTRUKCJA — BUDOWANIE APK NA GITHUB ACTIONS (PŁYTOTEKA 0.9.7.4)
+INSTRUKCJA — BUDOWANIE APK NA GITHUB ACTIONS (PŁYTOTEKA 0.9.9)
 
 1. Wgraj rozpakowane pliki z paczki do katalogu głównego repozytorium (gałąź main).
    W katalogu głównym muszą znaleźć się:
@@ -19,4 +19,4 @@ INSTRUKCJA — BUDOWANIE APK NA GITHUB ACTIONS (PŁYTOTEKA 0.9.7.4)
 3. Wejdź w zakładkę Actions -> "Buduj APK (Płytoteka)".
    Build uruchomi się sam po commicie (albo kliknij "Run workflow").
    Po ok. 3–5 minutach na dole podsumowania przebiegu w sekcji Artifacts pojawi się paczka "Plytoteka-APK"
-   z gotowym plikiem Plytoteka-0.9.7.4-debug.apk.
+   z gotowym plikiem Plytoteka-0.9.9-debug.apk.
